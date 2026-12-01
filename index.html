@@ -1084,19 +1084,24 @@ function setMode(m){
 }
 // Bildschirm bei Live-GPS anlassen (Screen Wake Lock API). Das System gibt die Sperre frei,
 // sobald die App in den Hintergrund geht – beim Zurückkehren wird sie neu angefordert.
-const WAKE={lock:null,busy:false};
-async function wakeSync(){
+const WAKE={lock:null,busy:false,hint:0};
+async function wakeSync(ev){
   const mobil=!window.matchMedia||matchMedia('(max-width:899px)').matches;   // nur Handyversion
   const want=mobil&&S.settings.mode==='gps'&&S.settings.keepAwake!==false&&document.visibilityState==='visible';
   if(!('wakeLock' in navigator)) return;
   if(!want){ if(WAKE.lock){ try{ await WAKE.lock.release(); }catch(_){} WAKE.lock=null; } return; }
   if((WAKE.lock&&!WAKE.lock.released)||WAKE.busy) return;
   WAKE.busy=true;
-  try{ WAKE.lock=await navigator.wakeLock.request('screen'); WAKE.lock.addEventListener('release',()=>{ WAKE.lock=null; }); }catch(_){ WAKE.lock=null; }
+  try{ WAKE.lock=await navigator.wakeLock.request('screen'); WAKE.lock.addEventListener('release',()=>{ WAKE.lock=null; }); }
+  catch(_){ WAKE.lock=null;
+    // iPhone (Safari): Sperre erst nach einem Tippen erlaubt – einmal darauf hinweisen
+    if(!ev&&Date.now()-WAKE.hint>60000){ WAKE.hint=Date.now(); setTimeout(()=>{ if(!WAKE.lock) toast('Einmal auf den Bildschirm tippen – dann bleibt er bei Live-GPS an.'); },5200); }
+  }
   WAKE.busy=false;
 }
-document.addEventListener('visibilitychange',wakeSync);
-document.addEventListener('pointerdown',wakeSync,{passive:true});   // manche Browser erlauben die Sperre erst nach einer Berührung
+document.addEventListener('visibilitychange',()=>wakeSync());
+// Browser erlauben die Sperre oft erst nach einer echten Bedienung: Safari wertet erst das Loslassen (Tippen/Klick) als Bedienung, nicht pointerdown
+['click','touchend','pointerup','keydown'].forEach(t=>document.addEventListener(t,wakeSync,{passive:true,capture:true}));
 function avgFix(){
   const now=Date.now();
   const f=S.fixes.filter(x=>now-x.t<8000&&(x.acc||99)<=40);
