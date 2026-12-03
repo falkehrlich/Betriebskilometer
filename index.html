@@ -132,7 +132,7 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
 .brand-proto-badge{font-family:"Titillium Web",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;background:var(--warn-tint);color:var(--warn);padding:4px 9px;border-radius:999px;line-height:1;white-space:nowrap}
 .hbtn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);min-width:44px;height:44px;font-size:18px;border-radius:8px;cursor:pointer}
 .hbtn:hover{border-color:var(--accent);color:var(--accent-strong)}
-#mapWrap{position:relative;flex:1 1 auto;min-height:120px}
+#mapWrap{position:relative;flex:1 1 auto;min-height:120px;overflow:hidden}
 #stData{display:none!important}
 .srcLic a{color:var(--accent-strong)}
 #map{position:absolute;inset:0;background:var(--surface-3)}
@@ -150,6 +150,10 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
 #refLbl{font-family:"Titillium Web",sans-serif;font-weight:700;font-size:20px}
 .chip{border:0;background:var(--accent-2-tint);color:var(--accent-2);border-radius:999px;padding:5px 12px;font:600 13px "Titillium Web",sans-serif;min-height:32px;cursor:pointer}
 [data-theme="dark"] .chip{color:var(--text)}
+#map.rot .leaflet-popup-content-wrapper{transform:rotate(var(--rot));transition:transform .8s ease-out}
+#map.rot .leaflet-popup-tip-container{display:none}
+.nordpfeil{background:var(--surface,#fff);width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.nordpfeil>div{display:flex}
 .row1 .chip,.row1 .badge{height:26px;min-height:0;padding-top:0;padding-bottom:0;box-sizing:border-box;display:inline-flex;align-items:center}
 .badge{margin-left:auto;border-radius:999px;padding:5px 11px;font:700 11px "Titillium Web",sans-serif;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}
 .badge .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -957,6 +961,7 @@ function initMap(){
   L.control.layers(BASES,null,{position:'bottomleft'}).addTo(map);
   map.on('baselayerchange',e=>{ S.settings.base=e.name; saveSettings(); document.documentElement.dataset.base= /^Karte/.test(e.name)?'karte':'luftbild'; });
   L.control.zoom({position:'topleft'}).addTo(map);
+  rotInit();
   setTimeout(loadWerkOnline,300);
   layData=L.layerGroup().addTo(map); layCal=L.layerGroup().addTo(map);
   map.on('click',onMapClick);
@@ -1056,6 +1061,70 @@ function setPos(p,src){
   loadAround(p);
   recompute();
 }
+/* ================== Karte in Fahrtrichtung drehen ==================
+   Nur Handy, Live-GPS mit „Karte folgt“: ab 6 km/h zeigt die Fahrtrichtung nach oben,
+   nach 5 s unter 6 km/h wieder nach Norden. Die Karte (#map) wird dafür auf die Bildschirmdiagonale
+   vergrößert und gedreht; Bedienelemente und Fenster werden zurückgedreht und bleiben aufrecht. */
+const ROT={on:false,deg:0,el:null,wrap:null,cc:null,nord:null,t:null,slowT:null,lp:null};
+function rotInit(){
+  ROT.el=map.getContainer(); ROT.wrap=document.getElementById('mapWrap'); ROT.cc=ROT.el.querySelector('.leaflet-control-container');
+  const Nord=L.Control.extend({ onAdd(){ const d=L.DomUtil.create('div','leaflet-bar nordpfeil'); d.title='Norden'; d.style.display='none';
+    d.innerHTML='<div><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polygon points="12,2 17,13 12,11 7,13" fill="#C1121F"/><polygon points="12,22 7,13 12,15 17,13" fill="#9AA0A6"/></svg></div>'; L.DomEvent.disableClickPropagation(d); return d; } });
+  ROT.nord=new Nord({position:'topleft'}).addTo(map).getContainer();
+  // Antippen/Zoomen: Bildschirmpunkt in den gedrehten Kartenausschnitt umrechnen
+  const m2c=map.mouseEventToContainerPoint.bind(map);
+  map.mouseEventToContainerPoint=function(e){
+    if(!ROT.on) return m2c(e);
+    const r=ROT.el.getBoundingClientRect(), sx=e.clientX-(r.left+r.width/2), sy=e.clientY-(r.top+r.height/2);
+    const t=getComputedStyle(ROT.el).transform; let a=1,b=0,c=0,d=1;
+    if(t&&t!=='none'){ const v=t.match(/matrix\(([^)]+)\)/); if(v){ const n=v[1].split(',').map(Number); a=n[0]; b=n[1]; c=n[2]; d=n[3]; } }
+    return L.point(ROT.el.offsetWidth/2+a*sx+b*sy, ROT.el.offsetHeight/2+c*sx+d*sy);
+  };
+  map.on('dragstart',()=>rotStop(true));   // Karte von Hand verschieben: sofort wieder nach Norden
+  if(window.ResizeObserver) new ResizeObserver(()=>{ if(ROT.on) rotLayout(); rotUpdate(null); }).observe(ROT.wrap);
+}
+function rotLayout(){
+  const s=ROT.el.style, cs=ROT.cc&&ROT.cc.style;
+  if(ROT.on){ const w=ROT.wrap.clientWidth, h=ROT.wrap.clientHeight, D=Math.ceil(Math.hypot(w,h))+2;
+    s.inset='auto'; s.left=((w-D)/2)+'px'; s.top=((h-D)/2)+'px'; s.width=s.height=D+'px';
+    if(cs){ cs.position='absolute'; cs.zIndex='1000'; cs.left=((D-w)/2)+'px'; cs.top=((D-h)/2)+'px'; cs.width=w+'px'; cs.height=h+'px'; } }
+  else { s.inset=s.left=s.top=s.width=s.height=''; if(cs) cs.position=cs.zIndex=cs.left=cs.top=cs.width=cs.height=''; }
+}
+function rotApply(deg,instant){
+  ROT.deg=deg; const tr=instant?'none':'transform .8s ease-out';
+  ROT.el.style.transition=tr; ROT.el.style.transform=deg?'rotate('+(-deg)+'deg)':'';
+  ROT.el.style.setProperty('--rot',deg+'deg');
+  if(ROT.cc){ ROT.cc.style.transition=tr; ROT.cc.style.transform=ROT.on&&deg?'rotate('+deg+'deg)':''; }
+  if(ROT.nord){ ROT.nord.style.display=ROT.on?'':'none'; ROT.nord.firstChild.style.transition=tr; ROT.nord.firstChild.style.transform='rotate('+(-deg)+'deg)'; }
+}
+function rotStart(){ if(ROT.on) return; ROT.on=true; ROT.el.classList.add('rot'); rotLayout(); rotApply(0,true); }
+function rotStop(instant){
+  clearTimeout(ROT.slowT);
+  if(!ROT.on) return; clearTimeout(ROT.t);
+  const fin=()=>{ ROT.on=false; ROT.el.classList.remove('rot'); rotApply(0,true); rotLayout(); };
+  if(instant||!ROT.deg){ fin(); return; }
+  rotApply(Math.round(ROT.deg/360)*360); ROT.t=setTimeout(fin,850);   // kürzester Weg zurück nach Norden
+}
+function rotUpdate(c){
+  if(!ROT.el) return;
+  const want=(!window.matchMedia||matchMedia('(max-width:899px)').matches)&&S.settings.mode==='gps'&&S.settings.follow&&!S.pick;
+  if(!want){ rotStop(true); return; }
+  if(!c) return;
+  const p={lat:c.latitude,lon:c.longitude,t:Date.now()};
+  let v= c.speed!=null&&!isNaN(c.speed)&&c.speed>=0 ? c.speed*3.6 : null;
+  let hd= c.heading!=null&&!isNaN(c.heading)&&c.heading>=0 ? c.heading : null;
+  if(ROT.lp){ const d=hav(ROT.lp,p);   // ohne Geschwindigkeit/Richtung vom Gerät: aus den letzten Positionen
+    if(d>=8){ if(hd==null) hd=bearing(ROT.lp,p); if(v==null) v=d/Math.max(0.5,(p.t-ROT.lp.t)/1000)*3.6; ROT.lp=p; } }
+  else ROT.lp=p;
+  if(v!=null&&v>6){
+    // 5 s nach der letzten Messung über 6 km/h zurück nach Norden (auch wenn das GPS im Stand keine Messungen mehr liefert)
+    clearTimeout(ROT.slowT); ROT.slowT=setTimeout(()=>rotStop(),5000);
+    if(hd==null) return;
+    clearTimeout(ROT.t); rotStart();
+    const cur=ROT.deg, d=((hd-(cur%360)+540)%360)-180;
+    if(Math.abs(d)>2) rotApply(cur+d*(Math.abs(d)>60?1:0.6));
+  }
+}
 function startGps(){
   stopGps();
   if(!('geolocation' in navigator)){ toast('Kein GPS verfügbar – Testmodus aktiv.'); setMode('map'); return; }
@@ -1067,6 +1136,7 @@ function startGps(){
     if(S.heading!=null) S.dirLock=null;
     setGps('GPS: ±'+Math.round(c.accuracy)+' m'+(c.speed>1?' · '+Math.round(c.speed*3.6)+' km/h':''));
     setPos({lat:c.latitude,lon:c.longitude,acc:c.accuracy},'gps');
+    rotUpdate(c);
     if(!LS.get('kmf.tipQuery.v1',false)){ LS.set('kmf.tipQuery.v1',true); setTimeout(()=>toast('Tipp: Karte antippen zeigt den Betr.-km dieses Punkts.'),1500); }
   },err=>{
     const last=S.fixes.length? S.fixes[S.fixes.length-1].t : 0;
@@ -1202,7 +1272,7 @@ function updateStatus(){
   if(!S.loading) setData('OSM: '+nMot+' Achsen · '+S.milestones.size+' Tafeln'+(S.bkg.length?' · BKG '+S.bkg.length:''));
   document.getElementById('stCal').textContent='Kalibriert: '+S.cal.length;
 }
-function syncButtons(){
+function syncButtons(){ setTimeout(()=>rotUpdate(null),0);
   document.getElementById('btnFollow').classList.toggle('on',!!S.settings.follow);
   syncMapTools();
   document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.settings.mode));
