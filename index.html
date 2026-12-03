@@ -1289,31 +1289,37 @@ function queryCompute(p){
   let r=null; try{ r= S.ways.size? compute(p):null; } finally{ S.heading=h; S.chainCache=cc; }
   return r;
 }
+// Abstand, ab dem ein Tippen als „auf der Achse“ gilt: etwa eine Fingerbreite (28 px), je nach Zoom 15–100 m
+function tapTol(p){ const mpp=40075016.686*Math.cos(p.lat*Math.PI/180)/Math.pow(2,map.getZoom()+8); return Math.max(15,Math.min(100,28*mpp)); }
+let qSeq=0;
 function queryPoint(p){
   if(!map) return;
-  qRes={p,r:null,asb:null,busy:true};
-  if(!qMk){
-    qMk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="qpin"></div>',iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-10]}),zIndexOffset:900}).addTo(map);
-    qMk.bindPopup('',{maxWidth:300,autoPanPadding:[20,20]});
-    qMk.on('popupclose',()=>{ if(qMk){ map.removeLayer(qMk); qMk=null; qRes=null; } });
-  } else qMk.setLatLng([p.lat,p.lon]);
-  qMk.setPopupContent(queryHtml()).openPopup();
-  const cur=qRes;
+  const seq=++qSeq, tol=tapTol(p);
   Promise.resolve(loadAround(p)).then(()=>{
-    if(qRes!==cur) return;
-    const r=queryCompute(p);
-    cur.r= r&&r.m!=null&&r.type!=='none' ? r : null;
-    if(r&&r.snapPt){ cur.snap=r.snapPt; }
-    cur.asb=asbStation(p, r&&r.chain? r.chain.refs[0]:null);
-    cur.busy=false;
-    if(qMk){ if(cur.snap&&cur.r) qMk.setLatLng([cur.snap.lat,cur.snap.lon]); qMk.setPopupContent(queryHtml()); if(!qMk.isPopupOpen()) qMk.openPopup(); }
+    if(seq!==qSeq) return;
+    const r0=queryCompute(p);
+    const r= r0&&r0.m!=null&&r0.type!=='none'&&r0.snapPt&&hav(p,r0.snapPt)<=tol ? r0 : null;
+    let asb=asbStation(p, r0&&r0.chain? r0.chain.refs[0]:null);
+    const ast= asb&&isAst(asb.a)&&asb.d<=tol;
+    if(!r&&!ast) return;                     // neben der Autobahn: kein Fenster, kein Punkt
+    if(!r&&asb&&!ast) asb=null;
+    qRes={p,r,asb,busy:false,snap:r?r.snapPt:null};
+    const at= r? [r.snapPt.lat,r.snapPt.lon] : [p.lat,p.lon];
+    if(!qMk){
+      qMk=L.marker(at,{icon:L.divIcon({className:'',html:'<div class="qpin"></div>',iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-10]}),zIndexOffset:900}).addTo(map);
+      qMk.bindPopup('',{maxWidth:300,autoPanPadding:[20,20]});
+      qMk.on('popupclose',()=>{ if(qMk){ map.removeLayer(qMk); qMk=null; qRes=null; } });
+    } else qMk.setLatLng(at);
+    qMk.setPopupContent(queryHtml()); if(!qMk.isPopupOpen()) qMk.openPopup();
   });
 }
 function queryHtml(){
   const q=qRes; if(!q) return '';
   if(q.busy) return '<div class="asbpop"><b>Punkt abfragen</b><br><span style="color:var(--text-muted)">Berechne Betr.-km …</span></div>';
   const r=q.r, a=q.asb;
-  if(!r) return '<div class="asbpop"><b>Punkt abfragen</b><br>Keine Autobahnachse in der Nähe (max. 100 m).<br><span style="color:var(--text-muted)">Näher an die Fahrbahn tippen oder ⟳ Daten laden.</span></div>';
+  if(!r){ if(!(a&&isAst(a.a))) return '';   // nur Ast getroffen (ohne eigene Betr.-km)
+    return '<div class="asbpop"><b>'+esc(a.a.r)+'</b> · Ast<div class="mono" style="margin-top:6px;font-weight:600">Ast '+esc(a.a.k)+' · '+fmtSt(a.st)+'</div><div style="font-size:12.5px;color:var(--text-muted)">'+esc(asbLabel(a.a))+' · '+a.a.L.toLocaleString('de-DE')+'\u202Fm</div><div style="font-size:12.5px">'+astEndsHtml(a.a,()=>{ if(qMk&&qRes&&qRes.asb===a) qMk.setPopupContent(queryHtml()); })+'</div>'+
+      '<div class="mono" style="color:var(--text-muted);margin-top:4px">'+q.p.lat.toFixed(5)+', '+q.p.lon.toFixed(5)+'</div><div class="asbbtns"><button class="btn small" data-q="copy">Kopieren</button></div></div>'; }
   const ql=quality(r), qt={gruen:'genau',gelb:'brauchbar',rot:'geschätzt'}[ql];
   let h='<div class="asbpop"><b>'+esc(r.ref)+'</b> · '+esc(r.richtung?dirName(r.ref,r.richtung):'Richtung ?')+
     '<div class="qkm"><span>km</span> '+(r.type==='unknown'?'≈ ':'')+fmtKm1(r.m)+'</div>'+
@@ -1329,9 +1335,9 @@ function queryHtml(){
   return h;
 }
 function queryCopy(){
-  const q=qRes; if(!q||!q.r) return; const r=q.r;
-  const lines=[r.ref+' · '+(r.richtung?dirName(r.ref,r.richtung):'Richtung ?')+' · km '+fmtKm1(r.m)];
-  lines.push('Betr.-km '+fmtStation(r.m)+' ('+{gruen:'genau',gelb:'brauchbar',rot:'geschätzt'}[quality(r)]+')');
+  const q=qRes; if(!q||(!q.r&&!q.asb)) return; const r=q.r;
+  const lines= r? [r.ref+' · '+(r.richtung?dirName(r.ref,r.richtung):'Richtung ?')+' · km '+fmtKm1(r.m)] : [q.asb.a.r+' · Ast'];
+  if(r) lines.push('Betr.-km '+fmtStation(r.m)+' ('+{gruen:'genau',gelb:'brauchbar',rot:'geschätzt'}[quality(r)]+')');
   if(q.asb) lines.push('ASB '+(isAst(q.asb.a)?'Ast ':'')+q.asb.a.k+' · '+fmtSt(q.asb.st,1)+' ('+asbLabel(q.asb.a)+')'+(isAst(q.asb.a)&&astEndsText(q.asb.a)?' · '+astEndsText(q.asb.a):''));
   lines.push('GPS '+q.p.lat.toFixed(5)+', '+q.p.lon.toFixed(5));
   const txt=lines.join('\n');
