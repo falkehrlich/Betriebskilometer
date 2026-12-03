@@ -1070,7 +1070,7 @@ function rotInit(){
   ROT.el=map.getContainer(); ROT.wrap=document.getElementById('mapWrap'); ROT.cc=ROT.el.querySelector('.leaflet-control-container');
   const Nord=L.Control.extend({ onAdd(){ const d=L.DomUtil.create('div','leaflet-bar nordpfeil'); d.title='Norden'; d.style.display='none';
     d.innerHTML='<div><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polygon points="12,2 17,13 12,11 7,13" fill="#C1121F"/><polygon points="12,22 7,13 12,15 17,13" fill="#9AA0A6"/></svg></div>'; L.DomEvent.disableClickPropagation(d); return d; } });
-  ROT.nord=new Nord({position:'topleft'}).addTo(map).getContainer();
+  ROT.nord=new Nord({position:'topright'}).addTo(map).getContainer();
   // Antippen/Zoomen: Bildschirmpunkt in den gedrehten Kartenausschnitt umrechnen
   const m2c=map.mouseEventToContainerPoint.bind(map);
   map.mouseEventToContainerPoint=function(e){
