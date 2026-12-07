@@ -185,7 +185,10 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
 #asbLine{font-size:13px;color:var(--text-muted);margin-top:4px}
 #danach{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;display:none;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:baseline;font-size:14px}
 #danach .h{grid-column:1/-1;font:700 10.5px "Titillium Web",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
-#danach .ic{color:var(--text-muted);display:inline-flex}
+#danach .ic{color:var(--text-muted);display:inline-flex;width:24px;justify-content:center;align-self:center}
+.sb{width:24px;height:24px;fill:#154889;flex:none}
+#nextKn .sb{width:28px;height:28px}
+[data-theme="dark"] .sb:not(.sb-end){fill:#8fb4ee}
 #danach .v{font:600 13.5px "IBM Plex Mono",monospace;text-align:right}
 #danach:empty,#nextKn:empty,#asbLine:empty{display:none!important}
 @media (max-width:899px){
@@ -1226,6 +1229,28 @@ function render(){
 const IC_EXIT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V11l5-7 5 7v10"/><path d="M12 4v17"/></svg>';
 const IC_UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const IC_SIGN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="10" rx="2"/><path d="M12 14v7"/></svg>';
+// Amtliche Sinnbilder der Wegweisung (RWBA, StVO Anl. 3 Nr. 56/57) und Zeichen 330.2 – amtliche Werke (§ 5 UrhG); Vektoren nach vz-katalog (MIT)
+const SB_AS='<svg class="sb" viewBox="6 26 124 98" aria-hidden="true"><path transform="matrix(1.25,0,0,-1.25,0,150)" fill-rule="evenodd" d="m 39.695,22.855 -31.695,0 23.77,74.29 10.648,0 -2.723,-74.29 z m 8.914,0 -2.722,74.29 10.648,0 8.008,-25.036 c 6.035,6.606 13.895,11.528 22.473,14.075 l -9.563,8.027 c -0.875,0.773 -0.535,2.473 0.574,2.844 0.172,0.058 0.352,0.09 0.536,0.09 l 31.761,0 c 1.102,0 1.969,-1.313 1.547,-2.325 L 99.566,65.535 c -0.453,-1.078 -2.171,-1.297 -2.875,-0.363 -0.113,0.144 -0.199,0.305 -0.253,0.476 l -4.727,14.106 c -4.535,-1.649 -8.715,-4.25 -11.859,-7.379 -3.145,-3.129 -5.243,-6.773 -5.95,-10.34 l -0.05,-0.277 C 72.445,54.531 73.543,43.988 76.738,34 l 3.567,-11.145 -31.696,0 z"/></svg>';
+const SB_AK='<svg class="sb" viewBox="8 31 134 90" aria-hidden="true"><path transform="matrix(1.25,0,0,-1.25,0,150)" d="M 8,81.031 15.648,85.809 101.293,32.281 93.648,27.5 C 84.84,33.004 72.457,36.211 60,36.211 47.543,36.211 35.16,33.004 26.352,27.5 l -7.645,4.781 32.117,20.071 7.645,-4.778 -15.625,-9.769 c 11.019,2.359 23.293,2.359 34.312,0 L 23.418,71.391 c 4.324,-7.27 4.324,-15.512 0,-22.782 L 40.117,59.043 47.766,54.266 15.648,34.191 8,38.969 C 16.809,44.477 21.938,52.215 21.938,60 21.938,67.785 16.809,75.523 8,81.031 z M 26.352,92.5 18.707,87.719 104.352,34.191 112,38.969 C 103.191,44.477 98.063,52.215 98.063,60 c 0,7.785 5.128,15.523 13.937,21.031 l -7.648,4.778 -32.118,-20.075 7.649,-4.777 16.699,10.434 c -4.324,-7.27 -4.324,-15.512 0,-22.782 L 42.844,82.195 c 11.019,-2.359 23.293,-2.359 34.312,0 L 61.531,72.426 69.176,67.648 101.293,87.719 93.648,92.5 C 84.84,86.996 72.457,83.789 60,83.789 c -12.457,0 -24.84,3.207 -33.648,8.711 z"/></svg>';
+const SB_END='<svg class="sb sb-end" viewBox="9 9 583 583" aria-hidden="true"><g transform="matrix(1.3333333,0,0,-1.3333333,0,601.00159)"><path fill="#154889" d="m 27.375,441.376 c -9.937,0 -18,-8.058 -18,-18 v -396 c 0,-9.949 8.063,-18 18,-18 h 396 c 9.941,0 18,8.051 18,18 v 396 c 0,9.942 -8.059,18 -18,18 z"/><path fill="#ffffff" d="m 236.57,286.329 -4.418,115.118 h 20.317 l 39.859,-115.118 z m -78.132,0 39.855,115.118 h 20.32 L 214.184,286.329 Z M 86.551,238.907 v 20.325 H 49.309 v 13.547 h 352.136 v -13.547 h -37.246 v -20.325 h -33.855 v 20.325 H 120.41 V 238.907 Z M 245.691,49.298 238.41,238.907 h 70.317 l 65.64,-189.609 z m -169.308,0 65.64,189.609 h 70.332 L 205.059,49.298"/><path fill="#af151b" d="M 410.473,441.376 9.375,40.282 V 27.376 c 0,-9.949 8.059,-18 18,-18 h 14.723 l 399.277,399.278 v 14.722 c 0,9.938 -8.059,18 -18,18 z"/></g></svg>';
+// Knotenart aus dem Namen des BISStra-Netzknotens: AK / AD / AS, Übergang (Ende der Autobahn) oder sonstiger Punkt
+function nodeKind(raw){
+  const n=String(raw||'').trim();
+  if(/^\(|fiktiv|Hilfspunkt|Identifizierung|Tunnel|Konzession|getr\.?\s*verl|getrennt|Betriebsstrecke|^[A-Z]{2}\s*\/\s*[A-Z]{2}\b|^A ?\d+\s/i.test(n)) return 'X';
+  if(/Kreuz|^AK\b/.test(n)) return 'AK';
+  if(/Dreieck|^AD\b/.test(n)) return 'AD';
+  if(/Übergang/.test(n)) return 'END';
+  return 'AS';
+}
+function nodeLabel(raw,kind){
+  let n=cleanNode(raw);
+  if(kind==='AK'||kind==='AD'){ const w=kind==='AK'?'Kreuz':'Dreieck';
+    n=n.replace(new RegExp('^'+w+'\\s+'),'').replace(new RegExp(',\\s*'+w+'\\b'),'').replace(new RegExp('(\\S+)er '+w+'\\b'),'$1').replace(/^A[KD]\s+/,'').trim();
+    return kind+' '+n; }
+  if(kind==='AS') return /^AS\s/.test(n)? n : 'AS '+n;
+  return n;
+}
+function nodeIcon(kind,up){ return kind==='AS'? SB_AS : kind==='AK'||kind==='AD'? SB_AK : kind==='END'? SB_END : (up?IC_UP:IC_EXIT); }
 let NODEIDX=null;
 function nodeIdx(){ if(NODEIDX) return NODEIDX; NODEIDX={}; for(const a of ASB){ if(isAst(a)) continue; [a.k.slice(0,7),a.k.slice(8,15)].forEach(n=>(NODEIDX[n]=NODEIDX[n]||[]).push(a)); } return NODEIDX; }
 function abBearingAt(a,st){ const s=st*((a.len||1)/a.L); let i=0; while(i<a.pts.length-2&&a.cum[i+1]<s) i++; return bearing(a.pts[i],a.pts[i+1]); }
@@ -1236,7 +1261,7 @@ function nextNodes(ab,travelB,max){
   const a0=ab.a, out=[]; let a=a0, atEnd=angDiff(abBearingAt(a0,ab.st),travelB)<90, dist= atEnd? a0.L-ab.st : ab.st, guard=0;
   while(out.length<max && guard++<14){
     const nk= atEnd? a.k.slice(8,15) : a.k.slice(0,7), name= atEnd? a.n2 : a.n1;
-    if(name && !/Hilfspunkt|Identifizierung/i.test(name)) out.push({name:cleanNode(name),d:dist});
+    if(name && !/Hilfspunkt|Identifizierung/i.test(name)){ const kind=nodeKind(name); out.push({name:nodeLabel(name,kind),kind,d:dist}); }
     const outB= atEnd? bearing(a.pts[a.pts.length-2],a.pts[a.pts.length-1]) : bearing(a.pts[1],a.pts[0]);
     let best=null,bd=1e9;
     for(const b of (nodeIdx()[nk]||[])){ if(b===a||b.r!==a0.r) continue; const st0=b.k.slice(0,7)===nk; const bb= st0? bearing(b.pts[0],b.pts[1]) : bearing(b.pts[b.pts.length-1],b.pts[b.pts.length-2]); const d=angDiff(bb,outB); if(d<bd){bd=d;best={b,st0};} }
@@ -1257,9 +1282,9 @@ function renderMobileInfo(r,ab0){
   if(!r||r.m==null||r.type==='none'){ kn.innerHTML=''; dn.innerHTML=''; return; }
   const sg=travelSign(r), cb=bearingAt(r.chain,r.s0), tb= sg>0? cb : (cb+180)%360;
   const nodes= ab0&&!isAst(ab0.a)? nextNodes(ab0,tb,3) : [];
-  kn.innerHTML= nodes[0]? '<span class="ic">'+IC_EXIT+'</span><span class="nm">'+esc(nodes[0].name)+'</span><b>'+fmtWeg(nodes[0].d)+'</b>' : '';
+  kn.innerHTML= nodes[0]? '<span class="ic">'+nodeIcon(nodes[0].kind,false)+'</span><span class="nm">'+esc(nodes[0].name)+'</span><b>'+fmtWeg(nodes[0].d)+'</b>' : '';
   let h='';
-  nodes.slice(1,3).forEach(n=>{ h+='<span class="ic">'+IC_UP+'</span><span>'+esc(n.name)+'</span><span class="v">'+fmtWeg(n.d)+'</span>'; });
+  nodes.slice(1,3).forEach(n=>{ h+='<span class="ic">'+nodeIcon(n.kind,true)+'</span><span>'+esc(n.name)+'</span><span class="v">'+fmtWeg(n.d)+'</span>'; });
   const t=nextTafel(r,sg);
   if(t) h+='<span class="ic">'+IC_SIGN+'</span><span>Nächste Tafel km '+(t.m/1000).toFixed(1).replace('.',',')+'</span><span class="v">'+fmtWeg(t.d)+'</span>';
   dn.innerHTML= h? '<span class="h">Danach</span>'+h : '';
