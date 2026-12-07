@@ -189,6 +189,8 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
 .sb{width:24px;height:24px;fill:#154889;flex:none}
 #nextKn .sb{width:28px;height:28px}
 [data-theme="dark"] .sb:not(.sb-end){fill:#8fb4ee}
+.sb-grz{fill:none;stroke:#154889}.sb-grz .f{fill:#154889;stroke:none}
+[data-theme="dark"] .sb-grz{fill:none;stroke:#8fb4ee}[data-theme="dark"] .sb-grz .f{fill:#8fb4ee}
 #danach .v{font:600 13.5px "IBM Plex Mono",monospace;text-align:right}
 #danach:empty,#nextKn:empty,#asbLine:empty{display:none!important}
 @media (max-width:899px){
@@ -1233,24 +1235,35 @@ const IC_SIGN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 const SB_AS='<svg class="sb" viewBox="6 26 124 98" aria-hidden="true"><path transform="matrix(1.25,0,0,-1.25,0,150)" fill-rule="evenodd" d="m 39.695,22.855 -31.695,0 23.77,74.29 10.648,0 -2.723,-74.29 z m 8.914,0 -2.722,74.29 10.648,0 8.008,-25.036 c 6.035,6.606 13.895,11.528 22.473,14.075 l -9.563,8.027 c -0.875,0.773 -0.535,2.473 0.574,2.844 0.172,0.058 0.352,0.09 0.536,0.09 l 31.761,0 c 1.102,0 1.969,-1.313 1.547,-2.325 L 99.566,65.535 c -0.453,-1.078 -2.171,-1.297 -2.875,-0.363 -0.113,0.144 -0.199,0.305 -0.253,0.476 l -4.727,14.106 c -4.535,-1.649 -8.715,-4.25 -11.859,-7.379 -3.145,-3.129 -5.243,-6.773 -5.95,-10.34 l -0.05,-0.277 C 72.445,54.531 73.543,43.988 76.738,34 l 3.567,-11.145 -31.696,0 z"/></svg>';
 const SB_AK='<svg class="sb" viewBox="8 31 134 90" aria-hidden="true"><path transform="matrix(1.25,0,0,-1.25,0,150)" d="M 8,81.031 15.648,85.809 101.293,32.281 93.648,27.5 C 84.84,33.004 72.457,36.211 60,36.211 47.543,36.211 35.16,33.004 26.352,27.5 l -7.645,4.781 32.117,20.071 7.645,-4.778 -15.625,-9.769 c 11.019,2.359 23.293,2.359 34.312,0 L 23.418,71.391 c 4.324,-7.27 4.324,-15.512 0,-22.782 L 40.117,59.043 47.766,54.266 15.648,34.191 8,38.969 C 16.809,44.477 21.938,52.215 21.938,60 21.938,67.785 16.809,75.523 8,81.031 z M 26.352,92.5 18.707,87.719 104.352,34.191 112,38.969 C 103.191,44.477 98.063,52.215 98.063,60 c 0,7.785 5.128,15.523 13.937,21.031 l -7.648,4.778 -32.118,-20.075 7.649,-4.777 16.699,10.434 c -4.324,-7.27 -4.324,-15.512 0,-22.782 L 42.844,82.195 c 11.019,-2.359 23.293,-2.359 34.312,0 L 61.531,72.426 69.176,67.648 101.293,87.719 93.648,92.5 C 84.84,86.996 72.457,83.789 60,83.789 c -12.457,0 -24.84,3.207 -33.648,8.711 z"/></svg>';
 const SB_END='<svg class="sb sb-end" viewBox="9 9 583 583" aria-hidden="true"><g transform="matrix(1.3333333,0,0,-1.3333333,0,601.00159)"><path fill="#154889" d="m 27.375,441.376 c -9.937,0 -18,-8.058 -18,-18 v -396 c 0,-9.949 8.063,-18 18,-18 h 396 c 9.941,0 18,8.051 18,18 v 396 c 0,9.942 -8.059,18 -18,18 z"/><path fill="#ffffff" d="m 236.57,286.329 -4.418,115.118 h 20.317 l 39.859,-115.118 z m -78.132,0 39.855,115.118 h 20.32 L 214.184,286.329 Z M 86.551,238.907 v 20.325 H 49.309 v 13.547 h 352.136 v -13.547 h -37.246 v -20.325 h -33.855 v 20.325 H 120.41 V 238.907 Z M 245.691,49.298 238.41,238.907 h 70.317 l 65.64,-189.609 z m -169.308,0 65.64,189.609 h 70.332 L 205.059,49.298"/><path fill="#af151b" d="M 410.473,441.376 9.375,40.282 V 27.376 c 0,-9.949 8.059,-18 18,-18 h 14.723 l 399.277,399.278 v 14.722 c 0,9.938 -8.059,18 -18,18 z"/></g></svg>';
-// Knotenart aus dem Namen des BISStra-Netzknotens: AK / AD / AS, Übergang (Ende der Autobahn) oder sonstiger Punkt
+const SB_TUN='<svg class="sb sb-end" viewBox="8 8 585 585" aria-hidden="true"><g transform="matrix(1.25,0,0,-1.25,0,601.00029)"><path fill="#ffffff" d="M 29.199,480.402 C 0.336,480.417 0.398,451.597 0.398,451.597 l 0,-422.398 c 0,0 -0.062,-28.825 28.801,-28.797 l 422.403,0 c 29.05,-0.031 28.796,28.797 28.796,28.797 l 0,422.398 c 0,0 0.239,28.899 -28.796,28.805 l -422.403,0 z"/><path fill="#154889" d="M 29.199,470.8 C 18.598,470.8 10,462.203 10,451.601 L 10,29.199 c 0,-10.61 8.598,-19.2 19.199,-19.2 l 422.403,0 c 10.601,0 19.199,8.59 19.199,19.2 l 0,422.402 c 0,10.602 -8.598,19.199 -19.199,19.199 l -422.403,0 z m 48.801,-68 324.801,0 0,-324.801 -324.801,0 0,324.801 z"/><path fill="#0c0b09" fill-rule="evenodd" d="m 94.398,129.855 0,105.121 22.52,53.395 41.711,40.046 54.238,22.532 55.879,0 53.406,-22.532 41.711,-40.046 22.535,-53.395 0,-105.121 -292,0 z m 24.188,4.176 -20.023,0 0,41.722 20.023,0 0,-41.722 z m -20.023,45.886 0,52.071 21.523,-7.949 c -0.027,-0.192 -0.051,-0.379 -0.09,-0.567 -0.199,-1.328 -0.391,-2.664 -0.543,-3.988 -0.148,-1.274 -0.289,-2.547 -0.39,-3.824 -0.125,-1.262 -0.215,-2.536 -0.29,-3.821 -0.05,-1.011 -0.101,-2.031 -0.125,-3.054 -0.039,-1.086 -0.062,-2.184 -0.062,-3.266 l 0,-25.602 -20.023,0 z m 0.843,56.157 20.227,47.945 17.472,-14.496 c -0.226,-0.379 -0.468,-0.758 -0.695,-1.149 -1.64,-2.664 -3.18,-5.402 -4.59,-8.203 -1.363,-2.648 -2.613,-5.347 -3.75,-8.097 -1.16,-2.75 -2.207,-5.528 -3.152,-8.368 -0.77,-2.257 -1.449,-4.527 -2.082,-6.835 -0.668,-2.45 -1.262,-4.911 -1.754,-7.395 -0.102,-0.441 -0.176,-0.883 -0.277,-1.324 l -21.399,7.922 z m 22.571,51.386 37.461,35.934 11.113,-18.66 c -0.363,-0.238 -0.731,-0.504 -1.098,-0.758 -2.547,-1.828 -5.031,-3.746 -7.418,-5.766 -2.297,-1.918 -4.504,-3.91 -6.621,-6.004 -2.148,-2.07 -4.203,-4.226 -6.172,-6.46 -1.59,-1.778 -3.101,-3.61 -4.578,-5.489 -1.578,-1.992 -3.094,-4.023 -4.519,-6.117 -0.25,-0.367 -0.504,-0.746 -0.77,-1.109 l -17.398,14.429 z m 40.957,38.231 48.75,20.25 3.418,-21.852 c -0.442,-0.09 -0.872,-0.175 -1.313,-0.277 -3.066,-0.684 -6.094,-1.477 -9.082,-2.41 -2.852,-0.86 -5.668,-1.844 -8.441,-2.93 -2.778,-1.058 -5.516,-2.242 -8.203,-3.543 -2.157,-1.008 -4.278,-2.094 -6.372,-3.242 -2.218,-1.223 -4.402,-2.512 -6.546,-3.875 -0.379,-0.238 -0.758,-0.492 -1.137,-0.731 l -11.074,18.61 z m 52.836,21.082 49.242,0 -3.43,-21.879 c -0.215,0.039 -0.418,0.066 -0.633,0.102 -1.476,0.265 -2.937,0.48 -4.426,0.683 -1.402,0.188 -2.816,0.352 -4.226,0.492 -1.414,0.125 -2.828,0.25 -4.242,0.34 -1.133,0.063 -2.282,0.125 -3.391,0.164 -1.226,0.039 -2.437,0.063 -3.637,0.074 l -1.273,0 c -0.43,-0.011 -0.856,-0.011 -1.274,-0.011 -1.074,-0.024 -2.144,-0.051 -3.203,-0.09 -1.414,-0.063 -2.839,-0.149 -4.254,-0.262 -1.414,-0.101 -2.824,-0.23 -4.238,-0.394 -1.125,-0.125 -2.258,-0.262 -3.383,-0.426 -1.199,-0.164 -2.382,-0.356 -3.57,-0.57 -0.215,-0.036 -0.43,-0.063 -0.629,-0.102 l -3.433,21.879 z m 166.453,-212.742 -20.024,0 0,41.722 20.024,0 0,-41.722 z m 0,45.886 -20.024,0 0,25.602 c 0,1.348 -0.039,2.684 -0.09,4.023 -0.05,1.286 -0.113,2.559 -0.211,3.821 -0.089,1.289 -0.191,2.562 -0.328,3.824 -0.09,1.023 -0.215,2.031 -0.343,3.055 -0.137,1.086 -0.278,2.156 -0.454,3.23 -0.023,0.188 -0.05,0.375 -0.089,0.567 l 21.539,7.949 0,-52.071 z m -21.059,104.102 20.211,-47.945 -21.41,-7.922 c -0.086,0.441 -0.176,0.883 -0.262,1.324 -0.633,3.055 -1.379,6.105 -2.262,9.109 -0.804,2.875 -1.738,5.704 -2.773,8.504 -1.012,2.789 -2.145,5.551 -3.395,8.25 -0.984,2.184 -2.031,4.317 -3.14,6.422 -1.188,2.246 -2.438,4.469 -3.762,6.613 -0.238,0.391 -0.465,0.77 -0.707,1.149 l 17.5,14.496 z m -39.816,39.375 37.445,-35.934 -17.398,-14.429 c -0.254,0.363 -0.504,0.742 -0.758,1.109 -1.778,2.574 -3.645,5.082 -5.625,7.52 -1.883,2.332 -3.848,4.566 -5.879,6.722 -2.047,2.184 -4.164,4.278 -6.36,6.285 -1.753,1.614 -3.558,3.164 -5.414,4.68 -1.968,1.613 -3.961,3.152 -6.031,4.629 -0.363,0.254 -0.742,0.52 -1.109,0.758 l 11.129,18.66 z m -52.246,22.547 48.75,-20.25 -11.09,-18.61 c -0.379,0.239 -0.746,0.481 -1.137,0.731 -2.637,1.68 -5.348,3.258 -8.113,4.719 -2.637,1.402 -5.324,2.699 -8.047,3.898 -2.727,1.199 -5.488,2.309 -8.289,3.293 -2.258,0.809 -4.516,1.527 -6.813,2.195 -2.437,0.707 -4.91,1.352 -7.371,1.895 -0.441,0.102 -0.883,0.187 -1.308,0.277 l 3.418,21.852"/></g></svg>';
+const SB_GRZ='<svg class="sb sb-grz" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="none" stroke-width="2"/><path d="M12 3v18" stroke-width="2" stroke-dasharray="2.6 2"/><circle cx="7" cy="12" r="1.8" class="f"/><circle cx="17" cy="12" r="1.8" fill="none" stroke-width="1.6"/></svg>';
+// Knotenart aus dem Namen des BISStra-Netzknotens:
+// AK / AD / AS, END (Übergang, Zeichen 330.2), TUN (Tunnel, Zeichen 327), GRZ (Landes-/Staatsgrenze), HIDE (technischer Punkt → nicht anzeigen)
 function nodeKind(raw){
   const n=String(raw||'').trim();
-  if(/^\(|fiktiv|Hilfspunkt|Identifizierung|Tunnel|Konzession|getr\.?\s*verl|getrennt|Betriebsstrecke|^[A-Z]{2}\s*\/\s*[A-Z]{2}\b|^A ?\d+\s/i.test(n)) return 'X';
+  if(/fiktiv|fiktver|Hilfspunkt|Identifizierung|getr\.?\s*verl|getrennt|Teilung|Konzession|Betriebsstrecke|Unterbrechung|\bbei Weinsberg|Esslingen-Neuhausen|Rothaus\/Murg/i.test(n)) return 'HIDE';
+  if(/^\(?\s*(?:[A-Z]{1,2})\s*\/\s*(?:[A-Z]{2})\b/.test(n)) return 'GRZ';
+  if(/tunnel/i.test(n)) return 'TUN';
+  if(/^\(|^A ?\d+\s/i.test(n)) return 'HIDE';
   if(/Kreuz|^AK\b/.test(n)) return 'AK';
   if(/Dreieck|^AD\b/.test(n)) return 'AD';
   if(/Übergang/.test(n)) return 'END';
   return 'AS';
 }
+const STAATEN=['D','DE','CH','F','FR','A','AT'];
 function nodeLabel(raw,kind){
   let n=cleanNode(raw);
   if(kind==='AK'||kind==='AD'){ const w=kind==='AK'?'Kreuz':'Dreieck';
     n=n.replace(new RegExp('^'+w+'\\s+'),'').replace(new RegExp(',\\s*'+w+'\\b'),'').replace(new RegExp('(\\S+)er '+w+'\\b'),'$1').replace(/^A[KD]\s+/,'').trim();
     return kind+' '+n; }
   if(kind==='AS') return /^AS\s/.test(n)? n : 'AS '+n;
+  if(kind==='GRZ'){ const m=n.match(/([A-Z]{1,2})\s*\/\s*([A-Z]{2})/); const x=m[1].replace(/^DE$/,'D'), y=m[2].replace(/^DE$/,'D');
+    return ((STAATEN.includes(x)&&STAATEN.includes(y))?'Staatsgrenze ':'Landesgrenze ')+x+'/'+y; }
+  if(kind==='TUN'){ const t=(n.match(/(\S*[Tt]unnel(?:\s+Hölzern)?)/)||[n])[1].replace(/^(Ende|Anfang)(?=Tunnel)/,'').replace(/^tunnel/,'Tunnel'); const side=/Nord/.test(n)?' Nord':/Süd/.test(n)?' Süd':'';
+    return t+side; }
   return n;
 }
-function nodeIcon(kind,up){ return kind==='AS'? SB_AS : kind==='AK'||kind==='AD'? SB_AK : kind==='END'? SB_END : (up?IC_UP:IC_EXIT); }
+function nodeIcon(kind,up){ return kind==='AS'? SB_AS : kind==='AK'||kind==='AD'? SB_AK : kind==='END'? SB_END : kind==='TUN'? SB_TUN : kind==='GRZ'? SB_GRZ : (up?IC_UP:IC_EXIT); }
 let NODEIDX=null;
 function nodeIdx(){ if(NODEIDX) return NODEIDX; NODEIDX={}; for(const a of ASB){ if(isAst(a)) continue; [a.k.slice(0,7),a.k.slice(8,15)].forEach(n=>(NODEIDX[n]=NODEIDX[n]||[]).push(a)); } return NODEIDX; }
 function abBearingAt(a,st){ const s=st*((a.len||1)/a.L); let i=0; while(i<a.pts.length-2&&a.cum[i+1]<s) i++; return bearing(a.pts[i],a.pts[i+1]); }
@@ -1258,14 +1271,21 @@ function cleanNode(n){ return String(n).replace(/^\((.*)\)$/,'$1').trim(); }
 function fmtWeg(d){ return d<1000? Math.max(0,Math.round(d/10)*10)+'\u202Fm' : (d/1000).toFixed(1).replace('.',',')+'\u202Fkm'; }
 function travelSign(r){ if(!r||!r.chain) return 1; const cb=bearingAt(r.chain,r.s0); return (S.heading!=null&&angDiff(cb,S.heading)>100)? -1 : 1; }
 function nextNodes(ab,travelB,max){
-  const a0=ab.a, out=[]; let a=a0, atEnd=angDiff(abBearingAt(a0,ab.st),travelB)<90, dist= atEnd? a0.L-ab.st : ab.st, guard=0;
+  const a0=ab.a, out=[], seen=new Set(); let a=a0, atEnd=angDiff(abBearingAt(a0,ab.st),travelB)<90, dist= atEnd? a0.L-ab.st : ab.st, guard=0;
+  seen.add(atEnd? a0.k.slice(0,7) : a0.k.slice(8,15));   // Knoten hinter uns
   while(out.length<max && guard++<14){
     const nk= atEnd? a.k.slice(8,15) : a.k.slice(0,7), name= atEnd? a.n2 : a.n1;
-    if(name && !/Hilfspunkt|Identifizierung/i.test(name)){ const kind=nodeKind(name); out.push({name:nodeLabel(name,kind),kind,d:dist}); }
+    if(name){ const kind=nodeKind(name); if(kind!=='HIDE') out.push({name:nodeLabel(name,kind),kind,d:dist}); }
     const outB= atEnd? bearing(a.pts[a.pts.length-2],a.pts[a.pts.length-1]) : bearing(a.pts[1],a.pts[0]);
-    let best=null,bd=1e9;
-    for(const b of (nodeIdx()[nk]||[])){ if(b===a||b.r!==a0.r) continue; const st0=b.k.slice(0,7)===nk; const bb= st0? bearing(b.pts[0],b.pts[1]) : bearing(b.pts[b.pts.length-1],b.pts[b.pts.length-2]); const d=angDiff(bb,outB); if(d<bd){bd=d;best={b,st0};} }
-    if(!best||bd>70) break;
+    // Weiter auf dem nächsten Abschnitt derselben Autobahn;
+    // nie zurück zu einem schon besuchten Netzknoten (sonst Wende an Dreiecken mit getrennten Fahrbahnen)
+    seen.add(nk);
+    const pick=(same,maxD)=>{ let best=null,bd=1e9;
+      for(const b of (nodeIdx()[nk]||[])){ if(b===a||(same?b.r!==a0.r:b.r===a0.r)) continue; const st0=b.k.slice(0,7)===nk; const far= st0? b.k.slice(8,15) : b.k.slice(0,7); if(seen.has(far)) continue;
+        const bb= st0? bearing(b.pts[0],b.pts[1]) : bearing(b.pts[b.pts.length-1],b.pts[b.pts.length-2]); const d=angDiff(bb,outB); if(d<bd){bd=d;best={b,st0};} }
+      return best&&bd<=maxD? best : null; };
+    const best=pick(true,70);
+    if(!best) break;
     a=best.b; atEnd=best.st0; dist+=a.L;
   }
   return out;
