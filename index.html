@@ -957,10 +957,13 @@ function initMap(){
   const bm=v=>L.tileLayer('https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/'+v+'/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',{maxZoom:20,maxNativeZoom:18,attribution:'© GeoBasis-DE / <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> ('+new Date().getFullYear()+') <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Achsen © OpenStreetMap-Mitwirkende'});
   const farbe=bm('de_basemapde_web_raster_farbe'), grau=bm('de_basemapde_web_raster_grau');
   // Amtliches Luftbild Baden-Württemberg (LGL, DOP20, Open Data dl-de/by-2-0)
-  const lgl=L.tileLayer.wms('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?',{layers:'IMAGES_DOP_20_RGB',format:'image/jpeg',version:'1.3.0',transparent:false,tileSize:512,maxZoom:20,maxNativeZoom:20,
+  const lgl=L.tileLayer.wms('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?',{layers:'IMAGES_DOP_20_RGB',styles:'default',format:'image/jpeg',version:'1.3.0',transparent:false,tileSize:512,maxZoom:20,maxNativeZoom:20,
     bounds:[[47.5,7.5],[49.8,10.5]],attribution:'Luftbild © <a href="https://www.lgl-bw.de" target="_blank" rel="noopener">LGL-BW</a> ('+new Date().getFullYear()+') <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · Achsen © OpenStreetMap-Mitwirkende'});
   // Grundeinstellung wie im Mängelmelder: OpenStreetMap-Standardkarte. Als lokale Datei (file://) sperrt der OSM-Server – dann basemap.de.
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'});
+  // Luftbild-Dienst des LGL meldet Fehler (Kacheln kommen nicht an): einmal Bescheid geben
+  { let err=0,ok=0,told=false; lgl.on('tileload',()=>{ ok++; err=0; });
+    lgl.on('tileerror',()=>{ if(++err>=4&&!ok&&!told){ told=true; toast('Luftbild: Der Dienst des LGL liefert gerade keine Bilder. Bitte später erneut versuchen oder Karte wählen.'); } }); }
   const BASES={'Karte (OpenStreetMap)':osm,'Luftbild BW (LGL)':lgl,'Karte (basemap.de)':farbe,'Karte grau':grau};
   const online=/^https?:/.test(location.protocol);
   let base=S.settings.base; if(/^Luftbild/.test(base||'')) base='Luftbild BW (LGL)';   // frühere Esri-Luftbilder -> LGL
