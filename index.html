@@ -1255,7 +1255,7 @@ const SB_GRZ='<svg class="sb sb-grz" viewBox="0 0 24 24" aria-hidden="true"><rec
 function nodeKind(raw){
   const n=String(raw||'').trim();
   if(/fiktiv|fiktver|Hilfspunkt|Identifizierung|getr\.?\s*verl|getrennt|Teilung|Konzession|Betriebsstrecke|Unterbrechung|\bbei Weinsberg|Esslingen-Neuhausen|Rothaus\/Murg/i.test(n)) return 'HIDE';
-  if(/^\(?\s*(?:[A-Z]{1,2})\s*\/\s*(?:[A-Z]{2})\b/.test(n)) return 'GRZ';
+  if(/^\(?\s*(?:[A-Z]{1,2})\s*\/\s*(?:[A-Z]{2})\b/.test(n)||/^NLG\s/.test(n)) return 'GRZ';
   if(/tunnel/i.test(n)) return 'TUN';
   if(/^\(|^A ?\d+\s/i.test(n)) return 'HIDE';
   if(/Kreuz|^AK\b/.test(n)) return 'AK';
@@ -1270,6 +1270,7 @@ function nodeLabel(raw,kind){
     n=n.replace(new RegExp('^'+w+'\\s+'),'').replace(new RegExp(',\\s*'+w+'\\b'),'').replace(new RegExp('(\\S+)er '+w+'\\b'),'$1').replace(/^A[KD]\s+/,'').trim();
     return kind+' '+n; }
   if(kind==='AS') return /^AS\s/.test(n)? n : 'AS '+n;
+  if(kind==='GRZ'&&/^NLG\s/.test(n)) return 'Grenze Niederlassung '+n.replace(/^NLG\s+/,'').replace(/\bSBY\b/,'Südbayern');
   if(kind==='GRZ'){ const m=n.match(/([A-Z]{1,2})\s*\/\s*([A-Z]{2})/); const x=m[1].replace(/^DE$/,'D'), y=m[2].replace(/^DE$/,'D');
     return ((STAATEN.includes(x)&&STAATEN.includes(y))?'Staatsgrenze ':'Landesgrenze ')+x+'/'+y; }
   if(kind==='TUN'){ const t=(n.match(/(\S*[Tt]unnel(?:\s+Hölzern)?)/)||[n])[1].replace(/^(Ende|Anfang)(?=Tunnel)/,'').replace(/^tunnel/,'Tunnel'); const side=/Nord/.test(n)?' Nord':/Süd/.test(n)?' Süd':'';
