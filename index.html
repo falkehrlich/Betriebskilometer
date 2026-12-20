@@ -639,6 +639,8 @@ async function loadSnapshot(){
 }
 /* Netz Niederlassung Südwest: weitere Autobahnen bei Bedarf nachladen (Weg B) */
 function netzRefs(){ return NETZ&&NETZ.refs? Object.keys(NETZ.refs) : []; }
+// Schlüssel im Netz-Index → Autobahn (Zusatzstrecken wie „A 8 BY“ gehören zur A 8)
+function realRef(k){ return (NETZ&&NETZ.refs&&NETZ.refs[k]&&NETZ.refs[k].ref)||k; }
 // Autobahnen in der Nähe eines Punktes (Abstand zum nächsten Indexpunkt, ca. 1 km Raster), nächste zuerst
 function netzNear(p,maxD){
   const out=[];
@@ -1681,7 +1683,7 @@ function prepSheet(){
 function colSel(id,val){ return '<select id="'+id+'"><option value="-1">– keine –</option>'+IMP.head.map((h,i)=>'<option value="'+i+'"'+(i===val?' selected':'')+'>'+esc(String(h).trim()||('Spalte '+(i+1)))+'</option>').join('')+'</select>'; }
 function openImportDlg(){
   const sh=IMP.sheets.length>1?'<label for="iSheet">Tabellenblatt</label><select id="iSheet">'+IMP.sheets.map((s,i)=>'<option value="'+i+'"'+(i===IMP.si?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':'';
-  const refOpts=['',...new Set(NETZ_EMB.concat(netzRefs()))].sort((a,b)=>(+a.slice(2)||0)-(+b.slice(2)||0)).map(r=>'<option value="'+r+'"'+(r===(IMP.defRef||'')?' selected':'')+'>'+(r||'aus Spalte / automatisch')+'</option>').join('');
+  const refOpts=['',...new Set(NETZ_EMB.concat(netzRefs().map(realRef)))].sort((a,b)=>(+a.slice(2)||0)-(+b.slice(2)||0)).map(r=>'<option value="'+r+'"'+(r===(IMP.defRef||'')?' selected':'')+'>'+(r||'aus Spalte / automatisch')+'</option>').join('');
   const html='<div class="msg"><b>'+esc(IMP.file)+'</b> · '+(IMP.rows.length-IMP.hdr-1)+' Zeilen'+(IMP.hdr>=0?' · Überschrift in Zeile '+(IMP.hdr+1):' · ohne Überschrift')+'</div>'+sh+
    '<div class="imap">'+
    '<label>Betr.-km *</label>'+colSel('iKm',IMP.map.km)+
@@ -1998,15 +2000,20 @@ async function convCalc(){
   out.innerHTML='Suche km '+fmtKm1(m)+' …';
   if(S.snapP) await S.snapP; if(seq!==CV.seq) return;
   // Autobahn automatisch: alle, deren km-Bereich den Wert enthält – die nächste zum Standort (oder Kartenmitte) zuerst
-  const ALL=[...new Set(NETZ_EMB.concat(netzRefs()))];
-  const band=r=>{ if(!NETZ_EMB.includes(r)&&NETZ&&NETZ.refs[r]&&NETZ.refs[r].km){ const k=NETZ.refs[r].km; return [k[0]*1000-2000,k[1]*1000+2000]; } return refBand(r); };
+  const ALL=[...new Set(NETZ_EMB.concat(netzRefs().map(realRef)))];
+  const keysOf=r=>netzRefs().filter(k=>realRef(k)===r&&NETZ.refs[k].km);
+  const kIn=(k,mm)=>{ const x=NETZ.refs[k].km; return mm>=x[0]*1000-2000&&mm<=x[1]*1000+2000; };
+  // km-Bereich: geladene Daten (eingebaut) plus alle Index-Einträge dieser Autobahn (auch Zusatzstrecken)
+  const band=r=>{ let lo=Infinity,hi=-Infinity; const b0=(NETZ_EMB.includes(r)||netzLoaded(r))? refBand(r) : null; if(b0){ lo=b0[0]; hi=b0[1]; }
+    keysOf(r).forEach(k=>{ if(NETZ_EMB.includes(k)&&b0) return; const x=NETZ.refs[k].km; lo=Math.min(lo,x[0]*1000-2000); hi=Math.max(hi,x[1]*1000+2000); });
+    return lo<hi? [lo,hi] : null; };
   const here=S.pos||(map?{lat:map.getCenter().lat,lon:map.getCenter().lng}:null);
-  const dist={}; if(here) netzNear(here,1e9).forEach(x=>{ dist[x.ref]=x.d; });
+  const dist={}; if(here) netzNear(here,1e9).forEach(x=>{ const r=realRef(x.ref); if(!(dist[r]<=x.d)) dist[r]=x.d; });
   const byNear=(a,b)=>(dist[a]??1e12)-(dist[b]??1e12);
   const inBand=ALL.filter(r=>{ const b=band(r); return b&&m>=b[0]&&m<=b[1]; }).sort(byNear);
   const rest=NETZ_EMB.filter(r=>!inBand.includes(r));
-  const toLoad=inBand.filter(r=>!netzLoaded(r));
-  if(toLoad.length){ out.innerHTML='Lade Daten der '+esc(toLoad.join(', '))+' …'; await Promise.all(toLoad.map(loadNetz)); if(seq!==CV.seq) return; }
+  const toLoad=netzRefs().filter(k=>inBand.includes(realRef(k))&&!netzLoaded(k)&&kIn(k,m));
+  if(toLoad.length){ out.innerHTML='Lade Daten der '+esc([...new Set(toLoad.map(realRef))].join(', '))+' …'; await Promise.all(toLoad.map(loadNetz)); if(seq!==CV.seq) return; }
   let hits=[];
   for(const grp of [inBand,rest]){
     for(const ref of grp){
