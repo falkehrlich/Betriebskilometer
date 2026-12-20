@@ -2,7 +2,7 @@ name: Netzdaten aktualisieren
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/netz.yml', 'tools/netz.mjs', 'werkdaten/asb/**']
+    paths: ['.github/workflows/netz.yml', 'tools/netz.mjs', 'tools/bisstra_extra.py', 'werkdaten/asb/**']
 permissions:
   contents: write
 jobs:
@@ -12,11 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: BISStra laden und Zusatzstrecken auslesen (A 8 bis München)
+        run: |
+          mkdir -p /tmp/bisstra && cd /tmp/bisstra
+          curl -fsSL -o b.zip "https://www.bast.de/SharedDocs/Daten-TB/Daten-BISStra.zip?__blob=publicationFile" || curl -fsSL -o b.zip "https://www.bast.de/SharedDocs/Daten-TB/Daten-BISStra.zip?__blob=publicationFile&v=3"
+          unzip -o -q b.zip
+          G=$(find /tmp/bisstra -name 'BFStr_Netz*.gpkg' | head -1); echo "GeoPackage: $G"
+          python3 "$GITHUB_WORKSPACE/tools/bisstra_extra.py" "$G"
       - run: node tools/netz.mjs
       - name: Commit
         run: |
           git config user.name "netzdaten-bot"
           git config user.email "netzdaten-bot@users.noreply.github.com"
-          git add netz werkdaten/gebiet.json werkdaten/bkg-suedwest.json index.html
-          git diff --cached --quiet || git commit -m "Netzdaten Niederlassung Südwest aktualisiert"
+          git add netz werkdaten/gebiet.json werkdaten/bkg-suedwest.json werkdaten/asb index.html
+          git diff --cached --quiet || git commit -m "Netzdaten Niederlassung Südwest aktualisiert (mit A 8 bis München)"
           git pull --rebase && git push

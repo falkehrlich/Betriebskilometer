@@ -13,7 +13,9 @@ const EXTRA = { 'A 5': [[546.5, 582.5]], 'A 6': [[500, 510], [555.5, 567.1]], 'A
   'A 650': [[0, 14.2]], 'A 67': [[47.8, 59.5]], 'A 659': [[8.0, 14.6]] };
 // A 6 AK Frankenthal – Rheinbrücke (RLP): km-Angabe der AM weicht von der BKG-Kilometrierung ab -> Gebiet als Rechteck
 const EXTRA_BOX = { 'A 6': [[49.50, 8.30, 49.60, 8.47]] };
-const BBOX = [47.40, 7.30, 50.00, 10.60];   // s, w, n, e
+const BBOX = [47.40, 7.30, 50.00, 11.60];   // s, w, n, e (bis München wegen der Zusatzstrecke A 8)
+// Zusatzstrecken außerhalb des Gebiets: eigene Datei, in der App unter eigenem Schlüssel, Autobahn = ref
+const ZUSATZ = [{ key: 'A 8 BY', ref: 'A 8', f: 'A8BY', box: [48.05, 9.90, 48.70, 11.50], hinweis: 'A 8 Landesgrenze BW/BY – München-Obermenzing (NL Südbayern)' }];
 const HEADERS = { 'User-Agent': 'Betriebskilometer-Netzdaten (github.com/falkehrlich/Betriebskilometer)', 'Content-Type': 'application/x-www-form-urlencoded' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fkey = r => r.replace(' ', '');
@@ -143,8 +145,8 @@ console.log('BKG im Gebiet:', bkgArea.length, JSON.stringify(Object.fromEntries(
 const O = await osm();
 fs.mkdirSync(OUT, { recursive: true });
 const index = { v: 1, stand: O.stand, refs: {} };
-for (const ref of REFS) {
-  const ways = O.ways.filter(w => refsOf(w.tags.ref).includes(ref) && w.geom.some(([la, lo], i) => (i % 4 === 0 || i === w.geom.length - 1) && inArea(ref, la, lo)));
+function buildRef(key, ref, fname, area, bkg, extra) {
+  const ways = O.ways.filter(w => refsOf(w.tags.ref).includes(ref) && w.geom.some(([la, lo], i) => (i % 4 === 0 || i === w.geom.length - 1) && area(la, lo)));
   // km-Tafeln nahe an diesen Achsen (Raster)
   const grid = new Map(); const gk = (la, lo) => Math.floor(la / 0.002) + ':' + Math.floor(lo / 0.003);
   for (const w of ways) for (let i = 0; i < w.geom.length; i++) { const p = w.geom[i], q = w.geom[i + 1] || p; const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], (q[1] - p[1]) * 0.66) / 0.0004));
@@ -152,24 +154,26 @@ for (const ref of REFS) {
   const near = (la, lo) => { const a = Math.floor(la / 0.002), b = Math.floor(lo / 0.003);
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (const [pa, po] of (grid.get((a + x) + ':' + (b + y)) || [])) if (hav(pa, po, la, lo) < 80) return true; return false; };
   const ms = O.ms.filter(m => near(m.lat, m.lon));
-  const bkg = bkgArea.filter(b => b[3] === ref);
-  const asbF = path.join(W, 'asb', fkey(ref) + '.json'); const asb = fs.existsSync(asbF) ? JSON.parse(fs.readFileSync(asbF, 'utf8')) : [];
-  if (!ways.length && !asb.length) { console.log(ref, 'keine Daten im Gebiet'); continue; }
+  const asbF = path.join(W, 'asb', fname + '.json'); const asb = fs.existsSync(asbF) ? JSON.parse(fs.readFileSync(asbF, 'utf8')) : [];
+  if (!ways.length && !asb.length) { console.log(key, 'keine Daten im Gebiet'); return; }
   const file = { v: 1, ref, stand: O.stand, quelle: 'OpenStreetMap-Mitwirkende (ODbL); BKG (2025) dl-de/by-2-0; BASt BISStra 2026q2 (CC BY 4.0)',
     ways: ways.map(w => [w.id, w.tags.ref || '', w.tags.oneway || '', w.tags.destination || '', w.nodes, w.geom.flatMap(([la, lo]) => [Math.round(la * 1e6), Math.round(lo * 1e6)])]),
     ms: ms.map(m => [m.id, Math.round(m.lat * 1e6), Math.round(m.lon * 1e6), m.tags.distance || m.tags['railway:position'] || '', m.tags.ref || '', m.tags['ref:highway'] || '']),
     bkg, asb };
-  fs.writeFileSync(path.join(OUT, fkey(ref) + '.json'), JSON.stringify(file));
+  fs.writeFileSync(path.join(OUT, fname + '.json'), JSON.stringify(file));
   // Index: grobe Punkte (ca. 1 km), km-Bereich, Netzknoten
   const pts = new Map();
   for (const w of ways) for (const [la, lo] of w.geom) { const k = Math.round(la / 0.009) + ':' + Math.round(lo / 0.013); if (!pts.has(k)) pts.set(k, [+la.toFixed(3), +lo.toFixed(3)]); }
   for (const a of asb.filter(a => a.t !== 'Ast')) for (const [la, lo] of a.p) { const k = Math.round(la / 0.009) + ':' + Math.round(lo / 0.013); if (!pts.has(k)) pts.set(k, [+la.toFixed(3), +lo.toFixed(3)]); }
   const kms = bkg.length ? bkg.map(b => b[2] / 1000) : ms.map(m => parseFloat(String(m.tags.distance || '').replace(',', '.'))).filter(Number.isFinite);
   const nk = [...new Set(asb.flatMap(a => [a.k.slice(0, 7), a.k.slice(8, 15)]))];
-  index.refs[ref] = { f: fkey(ref), km: kms.length ? [Math.floor(Math.min(...kms)) - 1, Math.ceil(Math.max(...kms)) + 1] : null, p: [...pts.values()], nk,
+  index.refs[key] = { f: fname, ...(key !== ref ? { ref, hinweis: extra && extra.hinweis } : {}), km: kms.length ? [Math.floor(Math.min(...kms)) - 1, Math.ceil(Math.max(...kms)) + 1] : null, p: [...pts.values()], nk,
     n: { achsen: ways.length, tafeln: ms.length, bkg: bkg.length, abschnitte: asb.filter(a => a.t !== 'Ast').length, aeste: asb.filter(a => a.t === 'Ast').length } };
-  console.log(ref, JSON.stringify(index.refs[ref].n), 'km', JSON.stringify(index.refs[ref].km), 'Punkte', pts.size);
+  console.log(key, JSON.stringify(index.refs[key].n), 'km', JSON.stringify(index.refs[key].km), 'Punkte', pts.size);
 }
+for (const ref of REFS) buildRef(ref, ref, fkey(ref), (la, lo) => inArea(ref, la, lo), bkgArea.filter(b => b[3] === ref));
+for (const z of ZUSATZ) { const [s, w, n, e] = z.box; const area = (la, lo) => la >= s && la <= n && lo >= w && lo <= e && !inBW(la, lo);
+  buildRef(z.key, z.ref, z.f, area, BKG.filter(b => b[3] === z.ref && area(b[0] / 1e6, b[1] / 1e6)), z); }
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 // Index in index.html einsetzen (zwischen /*NETZ*/ und /*NETZ_END*/)
 const f = path.join(ROOT, 'index.html'); let h = fs.readFileSync(f, 'utf8'); const a = h.indexOf('/*NETZ*/'), b = h.indexOf('/*NETZ_END*/');
