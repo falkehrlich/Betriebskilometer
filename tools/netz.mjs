@@ -15,7 +15,7 @@ const EXTRA = { 'A 5': [[546.5, 582.5]], 'A 6': [[500, 510], [555.5, 567.1]], 'A
 const EXTRA_BOX = { 'A 6': [[49.50, 8.30, 49.60, 8.47]] };
 const BBOX = [47.40, 7.30, 50.00, 11.60];   // s, w, n, e (bis München wegen der Zusatzstrecke A 8)
 // Zusatzstrecken außerhalb des Gebiets: eigene Datei, in der App unter eigenem Schlüssel, Autobahn = ref
-const ZUSATZ = [{ key: 'A 8 BY', ref: 'A 8', f: 'A8BY', box: [48.05, 9.90, 48.70, 11.50], hinweis: 'A 8 Landesgrenze BW/BY – München-Obermenzing (NL Südbayern)' }];
+const ZUSATZ = [{ key: 'A 8 BY', ref: 'A 8', f: 'A8BY', box: [48.05, 9.90, 48.70, 10.60], km: [77.5, 125], hinweis: 'A 8 Landesgrenze BW/BY – km 78 (NL Südbayern)' }];
 const HEADERS = { 'User-Agent': 'Betriebskilometer-Netzdaten (github.com/falkehrlich/Betriebskilometer)', 'Content-Type': 'application/x-www-form-urlencoded' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fkey = r => r.replace(' ', '');
@@ -172,7 +172,9 @@ function buildRef(key, ref, fname, area, bkg, extra) {
   console.log(key, JSON.stringify(index.refs[key].n), 'km', JSON.stringify(index.refs[key].km), 'Punkte', pts.size);
 }
 for (const ref of REFS) buildRef(ref, ref, fkey(ref), (la, lo) => inArea(ref, la, lo), bkgArea.filter(b => b[3] === ref));
-for (const z of ZUSATZ) { const [s, w, n, e] = z.box; const area = (la, lo) => la >= s && la <= n && lo >= w && lo <= e && !inBW(la, lo);
+for (const z of ZUSATZ) { const [s, w, n, e] = z.box;
+  const kmPts = BKG.filter(b => b[3] === z.ref && (!z.km || (b[2] / 1000 >= z.km[0] && b[2] / 1000 <= z.km[1])));   // nur dieser km-Bereich
+  const area = (la, lo) => la >= s && la <= n && lo >= w && lo <= e && !inBW(la, lo) && kmPts.some(b => Math.abs(b[0] / 1e6 - la) < 0.02 && Math.abs(b[1] / 1e6 - lo) < 0.03 && hav(la, lo, b[0] / 1e6, b[1] / 1e6) < 900);
   buildRef(z.key, z.ref, z.f, area, BKG.filter(b => b[3] === z.ref && area(b[0] / 1e6, b[1] / 1e6)), z); }
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 // Index in index.html einsetzen (zwischen /*NETZ*/ und /*NETZ_END*/)

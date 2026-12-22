@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """ASB-Abschnitte und Äste (BASt BISStra, CC BY 4.0) für Zusatzstrecken außerhalb des Gebiets der NL Südwest.
 Aufruf: bisstra_extra.py <BFStr_Netz_*.gpkg>  → werkdaten/asb/<datei>.json
-Zusatzstrecken: A 8 Landesgrenze BW/BY – München-Obermenzing."""
+Zusatzstrecken: A 8 Landesgrenze BW/BY – km 78."""
 import sqlite3, struct, json, math, sys, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZUSATZ = [dict(datei='A8BY', str='A8', ref='A 8', box=(48.05, 9.90, 48.70, 11.50))]   # s, w, n, e
+ZUSATZ = [dict(datei='A8BY', str='A8', ref='A 8', box=(48.05, 9.90, 48.70, 10.56))]   # s, w, n, e – A 8 Landesgrenze BW/BY bis km 78
 DB = sys.argv[1]
 c = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
 tabs = [r[0] for r in c.execute("select name from sqlite_master where type='table'")]

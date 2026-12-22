@@ -45,4 +45,4 @@ Neu holen: GitHub → Actions → „Werkdaten aktualisieren“ → „Run workf
 Die Action **„Netzdaten aktualisieren“** (`tools/netz.mjs`) erzeugt je Autobahn eine Datei `netz/<A5>.json` mit OSM-Achsen und km-Tafeln, BKG-Kilometrierung und ASB-Abschnitten/Ästen (aus `werkdaten/asb/`, BASt BISStra 2026q2) sowie `netz/index.json` (wird in `index.html` eingesetzt).
 Gebiet: Landesgrenze Baden-Württemberg (OSM) plus die Strecken in Rheinland-Pfalz und Hessen laut autobahn.de (Autobahnmeistereien Ruchheim, Kandel, Mannheim). Die App lädt eine Datei, sobald Standort oder Kartenmitte in der Nähe der Autobahn liegt oder der Umrechner sie braucht.
 
-**Zusatzstrecke A 8 Bayern** (`netz/A8BY.json`): Landesgrenze BW/BY – München-Obermenzing (NL Südbayern). Die Action lädt dafür die BISStra-Daten der BASt und erzeugt `werkdaten/asb/A8BY.json` mit `tools/bisstra_extra.py`. In der App gehört der Index-Eintrag „A 8 BY“ zur A 8.
+**Zusatzstrecke A 8 Bayern** (`netz/A8BY.json`): Landesgrenze BW/BY – km 78 (NL Südbayern). Die Action lädt dafür die BISStra-Daten der BASt und erzeugt `werkdaten/asb/A8BY.json` mit `tools/bisstra_extra.py`. In der App gehört der Index-Eintrag „A 8 BY“ zur A 8.
