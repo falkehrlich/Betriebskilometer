@@ -945,7 +945,7 @@ function fmtNk(k){ return k.slice(0,4)+'\u202F'+k.slice(4,7)+'\u202F'+k.slice(7)
 /* ================== Karte ================== */
 let map, posMk, accC, snapMk, chainLine, layData, layCal;
 function initMap(){
-  map=L.map('map',{zoomControl:false,attributionControl:true}).setView([48.72,9.2],12);
+  map=L.map('map',{zoomControl:false,attributionControl:true}).fitBounds([[47.55,7.5],[49.8,10.55]]);   // Start: Übersicht Gebiet Südwest – noch keine Autobahn eingelesen (erst ab Zoom 10 oder mit GPS-Position)
   // Kartenfenster ändert seine Höhe (Infobereich unten wächst/schrumpft): Leaflet neu vermessen,
   // sonst liegt die „Mitte“ unter dem Infobereich und der eigene Standort sitzt zu tief
   if(window.ResizeObserver) new ResizeObserver(()=>{ map.invalidateSize({pan:false});
