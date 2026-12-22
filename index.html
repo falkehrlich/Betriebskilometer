@@ -537,7 +537,8 @@ const LS = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true;}catch(e){ return false;} }
 };
-const K_CAL='kmf.kalibrierung.v1', K_ABS='kmf.streckenabschnitte.v1', K_SET='kmf.settings.v1', K_OSM='kmf.osmcache.v1';
+const K_CAL='kmf.kalibrierung.v1', K_ABS='kmf.streckenabschnitte.v1', K_SET='kmf.settings.v1', K_OSM='kmf.osmcache.v2';
+try{ localStorage.removeItem('kmf.osmcache.v1'); }catch(_){}   // alter Zwischenspeicher enthielt km-Tafeln abseits der Autobahn (z. B. B 12)
 
 /* ================== Formate ================== */
 function parseKm(str){ // "187,5" "187.5" "187+500" -> Meter
@@ -603,7 +604,7 @@ function normRefs(tags){
   return out;
 }
 function ingest(elements){
-  let nw=0,nm=0;
+  let nw=0,nm=0; const msOhneRef=[];
   for(const el of elements){
     if(el.type==='way' && el.geometry && el.nodes){
       if(S.ways.has(el.id)) continue;
@@ -620,9 +621,14 @@ function ingest(elements){
       const raw=el.tags.distance||el.tags['railway:position']||'';
       const m=parseKm(String(raw).replace(/\s*km$/i,''));
       if(m===null) continue;
-      S.milestones.set(el.id,{id:el.id,lat:el.lat,lon:el.lon,m,ref:normRefs(el.tags)[0]||null});
-      nm++;
+      const ms={id:el.id,lat:el.lat,lon:el.lon,m,ref:normRefs(el.tags)[0]||null};
+      if(ms.ref){ S.milestones.set(el.id,ms); nm++; } else msOhneRef.push(ms);
     }
+  }
+  // km-Tafeln ohne Autobahn-ref nur übernehmen, wenn sie an einer Autobahnachse stehen (nicht B 12 o. ä.)
+  for(const ms of msOhneRef){
+    let ok=false; for(const w of S.ways.values()){ const pr=projectOn(w.geom,ms); if(pr&&pr.d<60){ ok=true; break; } }
+    if(ok){ S.milestones.set(ms.id,ms); nm++; }
   }
   S.chainCache=null;
   updateStatus();
