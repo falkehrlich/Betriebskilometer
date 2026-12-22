@@ -5,6 +5,7 @@
 // Läuft als GitHub-Action „Netzdaten aktualisieren“.
 import fs from 'node:fs';
 import path from 'node:path';
+const BISSTRA = (() => { try { return JSON.parse(fs.readFileSync(new URL('../werkdaten/asb/stand.json', import.meta.url), 'utf8')).bisstra.split(' ')[0]; } catch { return '2026q2'; } })();
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const W = path.join(ROOT, 'werkdaten'), OUT = path.join(ROOT, 'netz');
 const REFS = ['A 5', 'A 6', 'A 8', 'A 61', 'A 65', 'A 67', 'A 81', 'A 98', 'A 650', 'A 656', 'A 659', 'A 831', 'A 861', 'A 864'];
@@ -156,7 +157,7 @@ function buildRef(key, ref, fname, area, bkg, extra) {
   const ms = O.ms.filter(m => near(m.lat, m.lon));
   const asbF = path.join(W, 'asb', fname + '.json'); const asb = fs.existsSync(asbF) ? JSON.parse(fs.readFileSync(asbF, 'utf8')) : [];
   if (!ways.length && !asb.length) { console.log(key, 'keine Daten im Gebiet'); return; }
-  const file = { v: 1, ref, stand: O.stand, quelle: 'OpenStreetMap-Mitwirkende (ODbL); BKG (2025) dl-de/by-2-0; BASt BISStra 2026q2 (CC BY 4.0)',
+  const file = { v: 1, ref, stand: O.stand, quelle: 'OpenStreetMap-Mitwirkende (ODbL); BKG (2025) dl-de/by-2-0; BASt BISStra ' + BISSTRA + ' (CC BY 4.0)',
     ways: ways.map(w => [w.id, w.tags.ref || '', w.tags.oneway || '', w.tags.destination || '', w.nodes, w.geom.flatMap(([la, lo]) => [Math.round(la * 1e6), Math.round(lo * 1e6)])]),
     ms: ms.map(m => [m.id, Math.round(m.lat * 1e6), Math.round(m.lon * 1e6), m.tags.distance || m.tags['railway:position'] || '', m.tags.ref || '', m.tags['ref:highway'] || '']),
     bkg, asb };
@@ -180,6 +181,7 @@ fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 // Index in index.html einsetzen (zwischen /*NETZ*/ und /*NETZ_END*/)
 const f = path.join(ROOT, 'index.html'); let h = fs.readFileSync(f, 'utf8'); const a = h.indexOf('/*NETZ*/'), b = h.indexOf('/*NETZ_END*/');
 if (a > 0 && b > a) { h = h.slice(0, a + 8) + JSON.stringify(index) + h.slice(b); console.log('index.html: Netz-Index eingesetzt'); }
+h = h.replace(/(BISStra, Stand )\d{4}q\d/, '$1' + BISSTRA);   // Quellenhinweis im Info-Dialog
 // Alle Netzdaten fest in index.html (je Autobahn ein JSON-Block, von der App erst bei Bedarf eingelesen – offline immer da)
 const c1 = h.indexOf('<!--NETZDATEN-->'), c2 = h.indexOf('<!--NETZDATEN_END-->');
 if (c1 > 0 && c2 > c1) {

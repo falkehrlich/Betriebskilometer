@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""ASB-Abschnitte und Äste (BASt BISStra, CC BY 4.0) für Zusatzstrecken außerhalb des Gebiets der NL Südwest.
-Aufruf: bisstra_extra.py <BFStr_Netz_*.gpkg>  → werkdaten/asb/<datei>.json
-Zusatzstrecken: A 8 Landesgrenze BW/BY – km 78."""
+"""ASB-Abschnitte und Äste (BASt BISStra, CC BY 4.0) für alle Autobahnen der App aus dem aktuellen BISStra-Stand.
+Aufruf: bisstra_extra.py <BFStr_Netz_*.gpkg>  → werkdaten/asb/<datei>.json und werkdaten/asb/stand.json
+- Gebiet NL Südwest: Auswahl über die bisherigen Daten (gleiche Kennung oder Lage ≤ 300 m an der bisherigen Strecke),
+  so bleibt das Gebiet gleich und neu nummerierte Abschnitte werden erkannt. Bei auffälligem Rückgang bleibt die Datei unverändert.
+- Zusatzstrecke: A 8 Landesgrenze BW/BY – km 78 (Rechteck außerhalb BW)."""
 import sqlite3, struct, json, math, sys, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZUSATZ = [dict(datei='A8BY', str='A8', ref='A 8', box=(48.05, 9.90, 48.70, 10.56))]   # s, w, n, e – A 8 Landesgrenze BW/BY bis km 78
@@ -57,15 +59,44 @@ def inbw(la, lo):
     return ins
 
 nk = {k: (n, x, y) for k, n, x, y in c.execute(f"select NK_Kennung,NK_Name,NK_x_utm32N,NK_y_utm32N from {NKT}")}
-os.makedirs(os.path.join(ROOT, 'werkdaten', 'asb'), exist_ok=True)
-for z in ZUSATZ:
-    s, w_, n_, e = z['box']; out = []
+A = os.path.join(ROOT, 'werkdaten', 'asb'); os.makedirs(A, exist_ok=True)
+
+def hav(a, b, c_, d):
+    r = math.radians; x = math.sin(r(c_ - a) / 2) ** 2 + math.cos(r(a)) * math.cos(r(c_)) * math.sin(r(d - b) / 2) ** 2
+    return 12742000 * math.asin(math.sqrt(x))
+
+def gebietsfilter(alt):   # bisherige Daten → (Kennungen, Nähe-Test ≤ 300 m)
+    kenn = {o['k'] for o in alt}; grid = {}
+    for o in alt:
+        for la, lo in o['p']: grid.setdefault((int(la // 0.004), int(lo // 0.006)), []).append((la, lo))
+    def nah(la, lo):
+        a, b = int(la // 0.004), int(lo // 0.006)
+        return any(hav(la, lo, pa, po) < 300 for x in (-1, 0, 1) for y in (-1, 0, 1) for pa, po in grid.get((a + x, b + y), ()))
+    return kenn, nah
+
+FEHLER = []
+JOBS = [dict(z, art='box') for z in ZUSATZ]
+for f in sorted(os.listdir(A)):
+    d = f[:-5]
+    if not f.endswith('.json') or f == 'stand.json' or any(z['datei'] == d for z in ZUSATZ): continue
+    alt = json.load(open(os.path.join(A, f)))
+    if not alt: continue
+    ref = alt[0]['r']; JOBS.append(dict(datei=d, str=ref.replace(' ', ''), ref=ref, art='alt', alt=alt))
+
+for z in JOBS:
+    out = []
+    if z['art'] == 'box': s, w_, n_, e = z['box']
+    else: kenn_alt, nah = gebietsfilter(z['alt'])
     for kenn, L, sub, g in c.execute(f"select Sk_Kennung,Sk_Laenge_m,Sk_Subtyp_Text,geom from {SK} where Str_Kennung=? and Sk_Achse='Bestandsachse' and Sk_Subtyp_Text in ('Abschnitt','Ast')", (z['str'],)):
         lines = parse(g); pts = lines[0][:]
         for l in lines[1:]: pts += l[1:] if l[0] == pts[-1] else l
         ll = [utm2ll(x, y) for x, y in pts[::max(1, len(pts) // 12)]] + [utm2ll(*pts[-1])]
-        hit = sum(1 for la, lo in ll if s <= la <= n_ and w_ <= lo <= e and not inbw(la, lo))
-        if hit < 0.3 * len(ll): continue
+        if z['art'] == 'box':
+            hit = sum(1 for la, lo in ll if s <= la <= n_ and w_ <= lo <= e and not inbw(la, lo))
+            if hit < 0.3 * len(ll): continue
+        elif kenn not in kenn_alt:
+            hit = sum(1 for la, lo in ll if nah(la, lo))
+            if hit < 0.6 * len(ll): continue
         glen = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
         n1, n2 = kenn[:7], kenn[8:15]
         if sub == 'Abschnitt' and n1 in nk and n2 in nk and math.dist(pts[0], nk[n2][1:]) < math.dist(pts[0], nk[n1][1:]): pts = pts[::-1]
@@ -73,6 +104,14 @@ for z in ZUSATZ:
         if sub == 'Ast': o["t"] = "Ast"
         o.update({"n1": nk.get(n1, ("",))[0] or "", "n2": nk.get(n2, ("",))[0] or "", "p": [[round(a, 6), round(b, 6)] for a, b in (utm2ll(x, y) for x, y in dp(pts, 1.5))]})
         out.append(o)
-    json.dump(out, open(os.path.join(ROOT, 'werkdaten', 'asb', z['datei'] + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     ab = [o for o in out if 't' not in o]
-    print(z['datei'], 'BISStra', ver, ':', len(ab), 'Abschnitte', round(sum(o['L'] for o in ab) / 1000, 1), 'km,', len(out) - len(ab), 'Äste')
+    info = f"{z['datei']} BISStra {ver}: {len(ab)} Abschnitte {round(sum(o['L'] for o in ab) / 1000, 1)} km, {len(out) - len(ab)} Äste"
+    if z['art'] == 'alt':
+        ab0 = [o for o in z['alt'] if 't' not in o]; km0 = sum(o['L'] for o in ab0) / 1000; km1 = sum(o['L'] for o in ab) / 1000
+        info += f" (bisher {len(ab0)} Abschnitte {round(km0, 1)} km)"
+        if km1 < 0.9 * km0 or km1 > 1.15 * km0 or not ab:
+            print(info, '→ Abweichung zu groß, Datei bleibt unverändert'); FEHLER.append(z['datei']); continue
+    json.dump(out, open(os.path.join(A, z['datei'] + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+    print(info)
+json.dump({'bisstra': ver if not FEHLER else ver + ' (teilweise)', 'unveraendert': FEHLER}, open(os.path.join(A, 'stand.json'), 'w'), ensure_ascii=False)
+print('Stand', ver, '– unverändert:', ', '.join(FEHLER) or 'keine')
