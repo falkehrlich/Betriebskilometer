@@ -177,4 +177,13 @@ for (const z of ZUSATZ) { const [s, w, n, e] = z.box; const area = (la, lo) => l
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 // Index in index.html einsetzen (zwischen /*NETZ*/ und /*NETZ_END*/)
 const f = path.join(ROOT, 'index.html'); let h = fs.readFileSync(f, 'utf8'); const a = h.indexOf('/*NETZ*/'), b = h.indexOf('/*NETZ_END*/');
-if (a > 0 && b > a) { h = h.slice(0, a + 8) + JSON.stringify(index) + h.slice(b); fs.writeFileSync(f, h); console.log('index.html: Netz-Index eingesetzt'); }
+if (a > 0 && b > a) { h = h.slice(0, a + 8) + JSON.stringify(index) + h.slice(b); console.log('index.html: Netz-Index eingesetzt'); }
+// Alle Netzdaten fest in index.html (je Autobahn ein JSON-Block, von der App erst bei Bedarf eingelesen – offline immer da)
+const c1 = h.indexOf('<!--NETZDATEN-->'), c2 = h.indexOf('<!--NETZDATEN_END-->');
+if (c1 > 0 && c2 > c1) {
+  const blocks = Object.values(index.refs).map(r => '<script type="application/json" id="nz-' + r.f + '">' +
+    fs.readFileSync(path.join(OUT, r.f + '.json'), 'utf8').replace(/<\//g, '<\\/') + '</script>').join('\n');
+  h = h.slice(0, c1 + 16) + '\n' + blocks + '\n' + h.slice(c2);
+  console.log('index.html: Netzdaten eingebaut,', Object.keys(index.refs).length, 'Blöcke,', Math.round(blocks.length / 1024), 'KB');
+}
+fs.writeFileSync(f, h);
