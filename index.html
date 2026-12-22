@@ -458,7 +458,7 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
     <h3 class="m-only">Umrechnen</h3>
     <div class="grp m-only"><button class="btn small" id="btnAsbMenu"><span>ASB-Lage</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin:0 6px"><path d="M4 8h16M16 4l4 4-4 4"/><path d="M20 16H4M8 12l-4 4 4 4"/></svg> <span>Betriebs-km</span></button>
       <p class="hint" style="margin:0">AoA + Station in Betr.-km umrechnen – oder umgekehrt. Richtung per Pfeil wechseln.</p></div>
-    <details class="adv" id="advMore"><summary><span><b>Erweitert</b><small>Datenquellen · eigene km-Punkte · Listen-Import · Werkseinstellung</small></span></summary>
+    <details class="adv" id="advMore"><summary><span><b>Erweitert</b><small>Datenquellen · eigene km-Punkte · Listen-Import</small></span></summary>
     <h3>Datenquellen</h3>
     <div class="grp">
       <label class="chk"><input type="checkbox" id="chkBkg"> BKG-Kilometrierung verwenden (volle km)</label>
@@ -481,11 +481,6 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
       <button class="btn small" id="btnImportList">Liste importieren</button>
       <p class="hint" style="margin:0">Spalten: <b>Betr.-km</b> (Pflicht), Bezeichnung, Autobahn, Koordinaten (WGS84, UTM32 oder Gauß-Krüger). Ohne Koordinaten: Anschlussstellen und Kreuze findet das Tool über die BISStra-Netzknoten, alles andere platzierst du nacheinander in der Karte.</p>
       <div id="queueBox"></div>
-    </div>
-    <h3>Werkseinstellung</h3>
-    <div class="grp">
-      <label class="chk"><input type="checkbox" id="chkWerk"> Werkseinstellung verwenden (geprüfte km-Tafeln und SBA-Standorte)</label>
-      <p class="hint" style="margin:0" id="werkInfo"></p>
     </div>
     </details>
     <details class="adv"><summary><span><b>Quellen und Lizenzen</b><small>OSM · BKG · BASt · LGL</small></span></summary>
@@ -776,7 +771,7 @@ function loadWerkOnline(){
   }).catch(()=>{});
 }
 function werkPts(){
-  if(S.settings.useWerk===false||!WERK.length) return [];
+  if(!WERK.length) return [];   // Werkseinstellung immer aktiv (Schalter entfernt 22.12.2026)
   return WERK.filter(w=>!S.cal.some(c=>(!c.ref||!w.ref||c.ref===w.ref)&&hav(c,w)<100));
 }
 function collectAnchors(chain){
@@ -1330,8 +1325,6 @@ function syncButtons(){ setTimeout(()=>rotUpdate(null),0);
   document.getElementById('chkBkg').checked=!!S.settings.useBkg;
   document.getElementById('chkAwake').checked=S.settings.keepAwake!==false;
   document.getElementById('chkCal').checked=S.settings.showCal!==false;
-  document.getElementById('chkWerk').checked=S.settings.useWerk!==false;
-  document.getElementById('werkInfo').textContent= WERK.length? WERK.length+' geprüfte Punkte hinterlegt. Eigene Punkte im Umkreis von 100 m haben Vorrang.' : 'Noch keine geprüften Punkte hinterlegt. Erfasste Punkte über „Export JSON“ senden, dann werden sie als Werkseinstellung übernommen.';
   document.documentElement.dataset.theme='light';   // nur heller Modus
 }
 let toastT; function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>el.style.display='none',3500); }
@@ -2210,7 +2203,6 @@ function bind(){
   $('fileList').addEventListener('change',ev=>{ const f=ev.target.files[0]; if(f) startListImport(f); });
   $('btnExport').onclick=()=>{ if(!S.cal.length){ toast('Keine Punkte zum Exportieren.'); return; } exportCal(); };
   $('btnImport').onclick=()=>importFile('cal');
-  $('chkWerk').onchange=e=>{ S.settings.useWerk=e.target.checked; saveSettings(); tafelKey=''; recompute(); drawTafeln(); toast(e.target.checked?'Werkseinstellung aktiv.':'Werkseinstellung aus – nur eigene Punkte und OSM.'); };
   $('chkCal').onchange=e=>{ S.settings.showCal=e.target.checked; saveSettings(); drawData(); tafelKey=''; drawTafeln(); toast(e.target.checked?'Eigene Punkte eingeblendet.':'Eigene Punkte ausgeblendet – sie zählen weiter für die Berechnung.'); };
   $('chkOsm').onchange=e=>{ S.settings.useOsm=e.target.checked; saveSettings(); drawData(); recompute(); };
   $('chkAwake').onchange=e=>{ S.settings.keepAwake=e.target.checked; saveSettings(); wakeSync(); toast(e.target.checked?'Bildschirm bleibt bei Live-GPS an.':'Bildschirm schaltet wieder nach den Systemeinstellungen ab.'); };
