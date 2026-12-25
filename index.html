@@ -536,9 +536,10 @@ const K_CAL='kmf.kalibrierung.v1', K_ABS='kmf.streckenabschnitte.v1', K_SET='kmf
 
 /* ================== Formate ================== */
 function parseKm(str){ // "187,5" "187.5" "187+500" -> Meter
-  const s=String(str).trim().replace(/\s/g,'');
+  const raw=String(str).trim(); let m;
+  if((m=raw.match(/^(\d+)\s+(\d{3})$/))) return parseInt(m[1],10)*1000+parseInt(m[2],10);   // „590 700“ = km 590,700
+  const s=raw.replace(/\s/g,'');
   if(!s) return null;
-  let m;
   if((m=s.match(/^(-?\d+)\+(\d{1,3})$/))) return parseInt(m[1],10)*1000+parseInt(m[2].padEnd(3,'0'),10)*(m[1].startsWith('-')?-1:1);
   const v=parseFloat(s.replace(',','.'));
   return isFinite(v)?Math.round(v*1000):null;
@@ -897,10 +898,14 @@ function nearestSba(ref,m){
 
 /* ================== ASB-Stationierung (BISStra) ================== */
 function asbPrep(list){ if(!list&&AESTE.length&&!ASB.some(a=>a.t==='Ast')) ASB.push(...AESTE); (list||ASB).forEach(a=>{ if(/^NLG\s/.test(a.n1||'')) a.n1='Betriebsgrenze'; if(/^NLG\s/.test(a.n2||'')) a.n2='Betriebsgrenze'; a.pts=a.p.map(x=>({lat:x[0],lon:x[1]})); a.cum=cumLen(a.pts); a.len=a.cum[a.cum.length-1]; let la=1e9,lo=1e9,LA=-1e9,LO=-1e9; a.pts.forEach(q=>{la=Math.min(la,q.lat);LA=Math.max(LA,q.lat);lo=Math.min(lo,q.lon);LO=Math.max(LO,q.lon);}); a.bb=[la-0.001,lo-0.0015,LA+0.001,LO+0.0015]; }); }
-function asbStation(p,ref){
+function asbStation(p,ref,opt){
+  // opt.ohneAst: Punkt liegt auf der Hauptachse (z. B. aus Betr.-km berechnet) – nie einem Ast zuordnen
+  // opt.achseD: Abstand des Punkts zur Autobahnachse (OSM, ohne Rampen); ≤ 8 m = auf der Hauptfahrbahn
+  opt=opt||{}; const astOk=!opt.ohneAst&&!(opt.achseD!=null&&opt.achseD<=8);
   let best=null, bestAst=null;
   for(const a of ASB){
     const ast=a.t==='Ast';
+    if(ast&&!astOk) continue;
     if(ref && a.r!==ref && !ast) continue;
     if(p.lat<a.bb[0]||p.lat>a.bb[2]||p.lon<a.bb[1]||p.lon>a.bb[3]) continue;
     const pr=projectOn(a.pts,p); if(!pr||pr.d>(ast?25:70)) continue;
@@ -1191,7 +1196,7 @@ function recompute(){
 }
 function render(){
   const r=S.result, $=id=>document.getElementById(id);
-  const ab0= S.pos? asbStation(S.pos, r&&r.chain? r.chain.refs[0]:null) : null;
+  const ab0= S.pos? asbStation(S.pos, r&&r.chain? r.chain.refs[0]:null, {achseD: r&&r.snapPt? hav(S.pos,r.snapPt) : null}) : null;
   S.asb=ab0;
   $('asb').innerHTML= isAst(ab0&&ab0.a)? '<b>'+esc(asbLabel(ab0.a))+'</b> <span class="badge" style="margin:0;padding:1px 7px">Ast</span><br><span class="mono">'+ab0.a.k+'<br>'+fmtStL(ab0.st,ab0.a.L)+'</span><br><span style="font-size:12.5px">'+astEndsHtml(ab0.a,()=>render())+'</span>'
     : ab0? '<b>'+esc(ab0.a.n1||fmtNk(ab0.a.k.slice(0,8)))+' → '+esc(ab0.a.n2||fmtNk(ab0.a.k.slice(8)))+'</b><br><span class="mono">'+ab0.a.k+'<br>'+fmtStL(ab0.st,ab0.a.L)+'</span>' : '';
@@ -1412,7 +1417,7 @@ function queryPoint(p){
     if(seq!==qSeq) return;
     const r0=queryCompute(p);
     const r= r0&&r0.m!=null&&r0.type!=='none'&&r0.snapPt&&hav(p,r0.snapPt)<=tol ? r0 : null;
-    let asb=asbStation(p, r0&&r0.chain? r0.chain.refs[0]:null);
+    let asb=asbStation(p, r0&&r0.chain? r0.chain.refs[0]:null, {achseD: r0&&r0.snapPt? hav(p,r0.snapPt) : null});
     const ast= asb&&isAst(asb.a)&&asb.d<=tol;
     if(!r&&!ast) return;                     // neben der Autobahn: kein Fenster, kein Punkt
     if(!r&&asb&&!ast) asb=null;
@@ -1836,16 +1841,16 @@ async function kmToPoints(ref,m){
       const A=an[i],B=an[i+1],k=slope(A,B); if(k===null) continue;
       if(m<Math.min(A.m,B.m)-0.5||m>Math.max(A.m,B.m)+0.5) continue;
       const sx=A.s+(m-A.m)/k; const p=pointAt(ch.pts,ch.cum,sx);
-      if(hits.some(h=>hav(h.p,p)<60)) continue;
+      if(hits.some(h=>hav(h.p,p)<150)) continue;
       const r=queryCompute(p); if(!r||r.m==null||Math.abs(r.m-m)>3) continue;
-      hits.push({p,r,asb:asbStation(p,ref)});
+      hits.push({p,r,asb:asbStation(p,ref,{ohneAst:true})});
     }
     // knapp außerhalb des letzten Ankers: höchstens 1,5 km fortschreiben
     if(!hits.length&&an.length>=2){
       for(const [A,B] of [[an[0],an[1]],[an[an.length-2],an[an.length-1]]]){
         const k=slope(A,B); if(k===null) continue; const E=(A===an[0])?A:B; const sx=E.s+(m-E.m)/k;
         if(Math.abs(sx-E.s)>1500||sx<0||sx>ch.cum[ch.cum.length-1]) continue;
-        const p=pointAt(ch.pts,ch.cum,sx); const r=queryCompute(p); if(r&&r.m!=null&&Math.abs(r.m-m)<5) hits.push({p,r,asb:asbStation(p,ref)});
+        const p=pointAt(ch.pts,ch.cum,sx); const r=queryCompute(p); if(r&&r.m!=null&&Math.abs(r.m-m)<5) hits.push({p,r,asb:asbStation(p,ref,{ohneAst:true})});
       }
     }
   };
@@ -1871,6 +1876,14 @@ async function kmToPoints(ref,m){
   for(const sd of seeds.slice(0,6)){ await tryFrom(sd,Math.abs(sd.m-m)>6000?3:1); if(hits.length) break; }
   // weitere Treffer (km-Sprung): restliche nahe Startpunkte mit großem Abstand prüfen
   for(const sd of seeds.slice(0,10)){ if(hits.some(h=>hav(h.p,sd)<8000)) continue; if(Math.abs(sd.m-m)<2500) await tryFrom(sd,0); }
+  // getrennt geführte Richtungsfahrbahnen (z. B. A 8 Albaufstieg): Startpunkte auf der anderen Fahrbahn ebenfalls prüfen
+  for(const sd of seeds.slice(0,12)){
+    if(Math.abs(sd.m-m)>=2500||!hits.length) continue;
+    const sn=snap(sd,null); if(!sn||!sn.w.refs.includes(ref)) continue;
+    if(hits.some(h=>h.r&&h.r.chain&&h.r.chain.ids&&h.r.chain.ids.has(sn.w.id))) continue;
+    if(hits.some(h=>{ if(!h.r||!h.r.chain) return false; const pr=projectOn(h.r.chain.pts,sd); return pr&&pr.d<150; })) continue;   // Gegenfahrbahn dicht daneben: nichts Neues
+    await tryFrom(sd,1);
+  }
   return hits;
 }
 function convDesk(){ return window.matchMedia&&matchMedia('(min-width:900px)').matches; }
