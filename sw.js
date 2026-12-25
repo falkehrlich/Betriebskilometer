@@ -1,7 +1,7 @@
 // Betriebskilometer – Service Worker
 // App-Datei zuerst aus dem Netz (bei schwachem Netz nach 4 s aus dem Zwischenspeicher), offline aus dem Zwischenspeicher.
 // Leaflet (Karte) liegt im Zwischenspeicher, damit die App auch offline startet, wenn der Browser seinen eigenen Cache geleert hat.
-const CACHE='betriebskilometer-v58';
+const CACHE='betriebskilometer-v59';
 const APP=['/','/manifest.webmanifest','/icon-192.png','/icon-512.png','/apple-touch-icon.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{

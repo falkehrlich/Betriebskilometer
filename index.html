@@ -511,11 +511,10 @@ header{position:sticky;top:0;z-index:900;background:var(--surface);color:var(--t
 <script>
 "use strict";
 /* ================== Stammdaten aus RSA-Musterplangenerator ================== */
-const SBA = [{"a":"A8","n":"KA 01","m":180140,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 02","m":182238,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 03","m":183897,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 04","m":185907,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 05","m":188002,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 06","m":188935,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 07","m":190300,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 08","m":191652,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 09","m":192605,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 10","m":194589,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 13","m":198482,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 14","m":199400,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"KA 15","m":200520,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"KA 21","m":206408,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"M 01 + M 01_E","m":216230,"r":"fallend","s":"3-streifig + Verfl.-Streifen"},{"a":"A8","n":"M 22 + M 22_E","m":190300,"r":"fallend","s":"3-streifig + Verfl.-Streifen"},{"a":"A8","n":"M 16","m":199400,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 17","m":198420,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 18","m":196790,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 19","m":195500,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 20","m":194150,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 21","m":192250,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 23","m":188680,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 24","m":187205,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 25","m":185850,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 26","m":184730,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 04","m":212190,"r":"fallend","s":"4-streifig"},{"a":"A8","n":"M 05","m":210890,"r":"fallend","s":"4-streifig"},{"a":"A8","n":"M 06 + M06_E","m":210090,"r":"fallend","s":"4-streifig"},{"a":"A8","n":"KA 11","m":196147,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"KA 12","m":197205,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"KA 22","m":208430,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"KA 23","m":209255,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"KA 24","m":210148,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"KA 25","m":212188,"r":"steigend","s":"4-streifig"},{"a":"A8","n":"M 02","m":214250,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 03","m":212950,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 10 mit TSF","m":203530,"r":"fallend","s":"3-streifig + TSF"},{"a":"A8","n":"M 12 mit TSF","m":202500,"r":"fallend","s":"3-streifig + TSF"},{"a":"A8","n":"M 12 mit TSF","m":201180,"r":"fallend","s":"3-streifig + TSF"},{"a":"A8","n":"KA 17 mit TSF","m":202480,"r":"steigend","s":"3-streifig + TSF"},{"a":"A8","n":"KA 18 mit TSF","m":203466,"r":"steigend","s":"3-streifig + TSF"},{"a":"A8","n":"KA 20 mit TSF","m":204904,"r":"steigend","s":"3-streifig + TSF"},{"a":"A8","n":"S 05","m":117870,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"S 06","m":119730,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"S 07","m":122150,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"S 08","m":125405,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 09","m":126570,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 10","m":128270,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 11","m":129950,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 12","m":132050,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 13","m":134702,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 14","m":136847,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 15","m":138981,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 16","m":142050,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 17","m":143000,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 18","m":145050,"r":"steigend","s":"3-streifig"},{"a":"A8","n":"S 19","m":146420,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"S 20","m":149140,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"S 21","m":151300,"r":"steigend","s":"2-streifig"},{"a":"A8","n":"M 01","m":151120,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 02","m":150140,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 03","m":148599,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 04","m":147007,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 05","m":144200,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 06","m":142700,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 07","m":140650,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 08","m":139195,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 09","m":136887,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 10","m":134722,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 11","m":133182,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 12","m":131000,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 13","m":128965,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 14","m":127290,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 15","m":125500,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 16","m":122900,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"M 17","m":120950,"r":"fallend","s":"2-streifig"},{"a":"A8","n":"M 18","m":118480,"r":"fallend","s":"2-streifig"},{"a":"A81","n":"S 01","m":553000,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 02","m":554960,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 03","m":556800,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 04","m":558400,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 05","m":560100,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 06","m":561900,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 07","m":563700,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 08 mit Verfl.-Streifen","m":565100,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 09 mit Verfl.-Streifen","m":566950,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 10 mit TSF","m":569100,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 11 mit TSF","m":570290,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 12 mit TSF","m":571900,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 13 mit TSF","m":573600,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 14 mit TSF","m":575100,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 15 mit TSF","m":576500,"r":"steigend","s":"3-streifig + TSF"},{"a":"A81","n":"S 16","m":577950,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"S 17","m":579130,"r":"steigend","s":"3-streifig"},{"a":"A81","n":"N 01","m":579950,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 02","m":578550,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 03 mit Verfl.-Streifen","m":577100,"r":"fallend","s":"3-streifig + TSF"},{"a":"A81","n":"N 04 mit Verfl.-Streifen","m":575250,"r":"fallend","s":"3-streifig + TSF"},{"a":"A81","n":"N 05 mit Verfl.-Streifen","m":573820,"r":"fallend","s":"3-streifig + TSF"},{"a":"A81","n":"N 06 mit TSF","m":572100,"r":"fallend","s":"3-streifig + TSF"},{"a":"A81","n":"N 07 mit TSF","m":570150,"r":"fallend","s":"3-streifig + TSF"},{"a":"A81","n":"N 08","m":568099,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 09","m":566554,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 10","m":564300,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 11","m":562300,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 12","m":560850,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 13","m":559200,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 14","m":557500,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 15","m":555750,"r":"fallend","s":"3-streifig"},{"a":"A81","n":"N 16","m":554100,"r":"fallend","s":"3-streifig"},{"a":"A8","n":"KA 5_E_Auffahrt T+R Denkendorf","m":188002,"r":"steigend","s":"1-streifig","p":1},{"a":"A8","n":"KA 21_E_Auffahrt von A81","m":206408,"r":"steigend","s":"2-streifig","p":1},{"a":"A8","n":"KA 15_E_Auffahrt von AS Möhringen","m":200520,"r":"steigend","s":"2-streifig","p":1},{"a":"A8","n":"KA 13_E_Auffahrt von B27","m":198482,"r":"steigend","s":"1-streifig","p":1}];
 const ASB = [];
 // Äste (Rampen, Verbindungsfahrbahnen) der A 8, A 81, A 831 aus BISStra – ohne eigene Betriebs-km (weitere Autobahnen: netz/<A..>.json)
 const AESTE = [];
-// Werkseinstellung: geprüfte Referenzpunkte (km-Tafeln alle 500 m, SBA-Standorte) – gepflegt in km-referenz.json
+// Werkseinstellung: geprüfte Referenzpunkte (km-Tafeln) – gepflegt in km-referenz.json
 const WERK = []
 ;   // BASt BISStra 2026q2, Bestandsachsen A 8/A 81/A 831 (CC BY 4.0)
 const FERNZIEL = { A8:{steigend:'Karlsruhe',fallend:'München'}, A81:{steigend:'Singen',fallend:'Würzburg'}, A831:{steigend:'Singen',fallend:'Stuttgart'},
@@ -739,7 +738,6 @@ function refBand(ref){
   if(BAND_CACHE.key!==key){ BAND_CACHE={key,bands:{}}; }
   if(ref in BAND_CACHE.bands) return BAND_CACHE.bands[ref];
   const vals=[]; const rk=refKey(ref);
-  SBA.forEach(x=>{ if(x.a===rk) vals.push(x.m); });
   S.cal.forEach(c=>{ if(c.ref===ref) vals.push(c.m); });
   WERK.forEach(w=>{ if(w.ref===ref) vals.push(w.m); });
   S.bkg.forEach(b=>{ if(b.ref===ref) vals.push(b.m); });
@@ -890,10 +888,6 @@ function findAbschnitt(ref,richtung,m){
   if(!own.length) return {state:'keine'};
   const hit=own.filter(a=>(!richtung||a.richtung===richtung)&&m>=Math.min(a.vonKmM,a.bisKmM)&&m<=Math.max(a.vonKmM,a.bisKmM));
   return hit.length?{state:'hit',a:hit[0]}:{state:'aussen'};
-}
-function nearestSba(ref,m){
-  const list=SBA.filter(s=>s.a===refKey(ref)&&!s.p); if(!list.length) return null;
-  let b=null; for(const s of list){ if(!b||Math.abs(s.m-m)<Math.abs(b.m-m)) b=s; } return b;
 }
 
 /* ================== ASB-Stationierung (BISStra) ================== */
@@ -1345,23 +1339,10 @@ function openDlg(title,html,okTxt,onOk,okClass){
 }
 function closeDlg(){ document.getElementById('dlg').classList.remove('show'); dlgOk=null; }
 function kmDialog(p,opts){
-  // p = Position (gemittelt / Kartenklick); opts.title, opts.prefill, opts.sba
+  // p = Position (gemittelt / Kartenklick); opts.title, opts.prefill
   const r= S.ways.size? compute(p) : null;
   const pre= opts.prefill!=null? opts.prefill : (r&&r.m!=null&&r.type!=='none'? Math.round(r.m/(opts.src==='karte'?100:500))*(opts.src==='karte'?100:500) : null);
   let html='';
-  if(opts.sba){
-    const ref=r?refKey(r.ref):null;
-    const list=SBA.filter(s=>!ref||s.a===ref).filter(s=>!s.p).sort((a,b)=>a.a.localeCompare(b.a)||a.m-b.m);
-    if(!list.length){ toast('Für diese Autobahn sind keine SBA-Standorte hinterlegt.'); return; }
-    const near= r&&r.m!=null? list.reduce((b,s)=>!b||Math.abs(s.m-r.m)<Math.abs(b.m-r.m)?s:b,null):null;
-    html+='<label for="dSba">SBA-Standort (Anzeigequerschnitt)</label><select id="dSba">'+list.map((s,i)=>'<option value="'+i+'"'+(s===near?' selected':'')+'>'+esc(s.a+' · '+s.n+' · km '+fmtBetrKm(s.m)+' · '+s.r)+'</option>').join('')+'</select>';
-    html+='<div class="msg">Lage: <span class="mono">'+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+'</span>'+(r?' · '+esc(r.ref):'')+'</div>';
-    openDlg('SBA-Standort setzen',html,'Speichern',()=>{
-      const s=list[+document.getElementById('dSba').value];
-      addCal(p,s.m,r,'SBA '+s.n,'sba'); return true;
-    });
-    return;
-  }
   html+='<label for="dKm">Betr.-km auf der Tafel (z. B. 187,5)</label><input id="dKm" inputmode="decimal" autocomplete="off" value="'+(pre!=null?fmtBetrKm(pre):'')+'">';
   html+='<div class="err" id="dErr"></div>';
   html+='<div class="msg">'+(r?esc(r.ref)+' · ':'<span style="color:var(--danger)">Keine Achse erkannt</span> · ')+'<span class="mono">'+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+'</span>'+(p.acc?' · ±'+Math.round(p.acc)+' m':'')+'</div>';
@@ -1389,13 +1370,13 @@ function setPick(kind){
   S.pick=kind;
   const b=document.getElementById('banner');
   if(!kind){ b.classList.remove('show'); return; }
-  document.getElementById('bannerTxt').textContent= kind==='sba'? 'Tippe auf den Anzeigequerschnitt (Schilderbrücke) – Luftbild hilft.' : 'Tippe auf die Kilometertafel bzw. die Achse.';
+  document.getElementById('bannerTxt').textContent='Tippe auf die Kilometertafel bzw. die Achse.';
   b.classList.add('show');
 }
 function onMapClick(e){
   const p={lat:e.latlng.lat,lon:e.latlng.lng};
   if(S.pick==='queue'){ placeQueue(p); return; }
-  if(S.pick){ const k=S.pick; setPick(null); loadAround(p); kmDialog(p,k==='sba'?{sba:true}:{title:'km-Punkt in Karte',src:'karte'}); return; }
+  if(S.pick){ setPick(null); loadAround(p); kmDialog(p,{title:'km-Punkt in Karte',src:'karte'}); return; }
   if(S.settings.mode==='map'){ setPos(Object.assign(p,{acc:5}),'map'); return; }
   queryPoint(p);   // Live-GPS: angetippten Punkt abfragen, eigene Position bleibt
 }
